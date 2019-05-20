@@ -1,0 +1,132 @@
+.settings-container {
+  width: 100%;
+  padding: 0 40px;
+  background-color: var(--redPrimary);
+  height: 80px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.cf-settings-container {
+  position: fixed;
+  left: 250px;
+  width: calc(100vw - 250px);
+  height: 130px;
+  padding: 0 40px;
+  background-color: var(--white);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 5;
+}
+
+.container-hours {
+  height: 80px;
+  display: flex;
+  padding: 0 30px;
+  justify-content: space-between;
+  background-color: var(--redPrimary);
+}
+
+.settings-date {
+  width: 75%;
+  padding-right: 40px;
+}
+
+.cf-settings-date {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 33%;
+}
+
+.settings-details {
+  width: 25%;
+}
+
+.settings-date, .settings-details, .settings-title, .settings-info-hours {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 200;
+  color: #FFF;
+}
+
+.settings-info {
+  position: relative;
+  padding: 10px 25px;
+  border-radius: 5px;
+  color: var(--black);
+  background-color: #FFF;
+  white-space: nowrap;
+  user-select: none;
+  cursor: pointer;
+}
+
+.settings-info img, .cf-settings-info img {
+  width: 20px;
+  margin-left: -10px;
+  margin-right: 20px;
+  vertical-align: sub;
+}
+
+.cf-settings-info {
+  position: relative;
+  color: var(--black);
+  padding: 10px 20px;
+  margin: 0 20px;
+  border: 1px solid #EDEDED;
+  border-radius: 5px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.settings-calendar {
+  position: absolute;
+  background: white;
+  width: 297px;
+  z-index: 10;
+  top : 44px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.settings-hours {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  width: 100%;
+  height: 100%;
+  border: 1px solid #000;
+  background-color: #FFF;
+  z-index: 11;
+}
+
+.settings-hours > div {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 20%;
+  height: 20%;
+}
+
+.settings-hours > div:hover {
+  background-color: #e6e6e6;
+}
+
+.settings-title {
+  width: 25%
+}
+
+.settings-info-hours {
+  width: 65%
+}
+
+.cf-settings-action {
+  display: flex;
+  justify-content: flex-end;
+  width: 45%;
+}

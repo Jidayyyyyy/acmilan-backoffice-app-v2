@@ -1,0 +1,46 @@
+.modal-container {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 75%;
+  min-width: 750px;
+  background-color: #FFF;
+}
+
+.modalParking {
+  width: 750px
+}
+
+.modal-container h2 {
+  height: 70px;
+  line-height: 70px;
+  margin: 0;
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 200;
+  color: #FFF;
+  background-color: var(--redPrimary);
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 105px;
+  left: 250px;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.75);
+  z-index: 20;
+}
+
+.modal-header {
+  text-align: center;
+  display: grid;
+  font-size: 20px;
+  font-family: 'PT Serif script=all rev=1';
+  letter-spacing: 0.7px;
+  font-weight: bold;
+  background-color: var(--redPrimary);
+  color: var(--white);
+  padding: 30px;
+}
