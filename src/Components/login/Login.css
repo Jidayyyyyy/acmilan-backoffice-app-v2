@@ -1,0 +1,37 @@
+.container{
+	position: relative;
+	height: calc(100vh - 105px);
+}
+
+.formLogin {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	width: 380px;
+	height: 500px;
+	box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.25);
+	border-radius: 20px;
+	overflow: hidden;
+}
+
+.modal-header {
+	border-top-left-radius: 20px;
+	border-top-right-radius: 20px;
+	text-align: center;
+	display: grid;
+	font-family: 'PT Serif script=all rev=1';
+	letter-spacing: 0.7px;
+	text-transform: uppercase;
+	font-weight: 600;
+	background-color: var(--redPrimary);
+	color: var(--white);
+}
+
+.headerFormImg {
+	margin: 25px auto;
+}
+
+.modal-header span {
+	margin-bottom: 20px;
+}

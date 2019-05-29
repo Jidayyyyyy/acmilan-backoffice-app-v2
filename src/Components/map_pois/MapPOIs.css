@@ -1,0 +1,53 @@
+.container {
+  height: calc(100vh - 105px);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.content-body {
+  padding-bottom: 30px;
+}
+
+.empty-title {
+  display: inline-block;
+  width: 100%;
+  padding: 10px;
+  text-align: center;
+  font-weight: 300;
+  color: var(--grey);
+  border: 1px solid var(--grey);
+}
+
+.category-title {
+  padding: 20px 0;
+  margin: 0;
+  font-size: 1.75rem;
+  color: var(--redSecondary);
+}
+
+.category-title strong {
+  font-family: 'PT Serif script=all rev=1';
+  letter-spacing: 0.7px;
+}
+
+.category-title > div {
+  float: right;
+}
+
+.category-title button, .category-title button path, .category-title button g {
+  color: var(--black) !important;
+  fill: var(--black) !important;
+}
+
+.category-img-link {
+  color: #3E6593;
+}
+
+.category-img-link:hover {
+  text-decoration: none;
+}
+
+.category-coordinates {
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
