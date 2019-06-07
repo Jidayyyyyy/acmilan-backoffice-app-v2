@@ -26,7 +26,7 @@ if (NODE_ENV === 'development') {
   api_key = '';
 } else if (NODE_ENV === 'integration') {
   acmilan_IP = '';
-  acmilan_address = '';
+  acmilan_address = 'https://acmilan-api-integ.netcosports.com/api/acmilan/';
   fotofan_address = '';
   trivia_address = '';
   fan_assist_address = '';
