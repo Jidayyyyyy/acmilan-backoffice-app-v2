@@ -19,12 +19,12 @@
   height: 70px;
   padding-left: 30px;
   line-height: 70px;
-  color: var(--white);
+  color: var(--white) !important;
   font-size: 0.9375rem;
   font-weight: 100;
   font-family: 'PT Serif script=all rev=1';
   letter-spacing: 0.7px;
-  text-decoration: none;
+  text-decoration: none !important;
   background-color: var(--redPrimary);
   background-image: linear-gradient(to left, var(--redPrimary), rgba(255,255,255,0));
   transition: background-color .3s ease-out;

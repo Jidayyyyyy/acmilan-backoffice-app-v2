@@ -14,12 +14,12 @@ let api_key = '';
 
 if (NODE_ENV === 'development') {
   acmilan_IP = '';
-  acmilan_address = '';
-  fotofan_address = '';
+  acmilan_address = 'https://acmilan-api-integ.netcosports.com/api/acmilan/';
+  fotofan_address = 'https://acmilan-api-integ.netcosports.com/api/fotofan/';
   trivia_address = '';
   fan_assist_address = '';
   polling_address = '';
-  fotofan_token = '76Mn8UXXy362b6uJ3jiJm5u4JV7swuQD';
+  fotofan_token = '123';
   trivia_token = '';
   fan_assist_token = '';
   app_id = '';
@@ -27,7 +27,7 @@ if (NODE_ENV === 'development') {
 } else if (NODE_ENV === 'integration') {
   acmilan_IP = '';
   acmilan_address = 'https://acmilan-api-integ.netcosports.com/api/acmilan/';
-  fotofan_address = '';
+  fotofan_address = 'https://acmilan-api-integ.netcosports.com/api/fotofan/';
   trivia_address = '';
   fan_assist_address = '';
   polling_address = '';
