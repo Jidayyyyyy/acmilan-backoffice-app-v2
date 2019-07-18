@@ -38,8 +38,8 @@ if (NODE_ENV === 'development') {
   api_key = '';
 } else if (NODE_ENV === 'production') {
   acmilan_IP = '';
-  acmilan_address = '';
-  fotofan_address = '';
+  acmilan_address = 'https://acmilan-api-prod.netcosports.com/api/acmilan/';
+  fotofan_address = 'https://acmilan-api-prod.netcosports.com/api/fotofan/';
   trivia_address = '';
   fan_assist_address = '';
   polling_address = '';
