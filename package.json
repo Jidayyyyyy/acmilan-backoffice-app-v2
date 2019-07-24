@@ -58,8 +58,10 @@
     "eject": "react-scripts eject",
     "deploy:integ": "sh deployment/upload-integration.sh",
     "deploy:prod": "sh deployment/upload-production.sh",
+    "win-deploy:prod": "deployment\\upload-production.bat",
     "full-deploy:integ": "NODE_ENV=integration BABEL_ENV=development npm run build:integ && npm run deploy:integ",
-    "full-deploy:prod": "NODE_ENV=production npm run build:prod && npm run deploy:prod"
+    "full-deploy:prod": "NODE_ENV=production npm run build:prod && npm run deploy:prod",
+    "win-full-deploy:prod": "set NODE_ENV=production& npm run build:prod& npm run win-deploy:prod"
   },
   "devDependencies": {
     "babel-plugin-add-module-exports": "^1.0.0",
