@@ -58,9 +58,11 @@
     "eject": "react-scripts eject",
     "deploy:integ": "sh deployment/upload-integration.sh",
     "deploy:prod": "sh deployment/upload-production.sh",
+    "win-deploy:integ": "deployment\\upload-integration.bat",
     "win-deploy:prod": "deployment\\upload-production.bat",
     "full-deploy:integ": "NODE_ENV=integration BABEL_ENV=development npm run build:integ && npm run deploy:integ",
     "full-deploy:prod": "NODE_ENV=production npm run build:prod && npm run deploy:prod",
+    "win-full-deploy:integ": "set NODE_ENV=integration& set BABEL_ENV=development& npm run build:integ& npm run win-deploy:integ",
     "win-full-deploy:prod": "set NODE_ENV=production& npm run build:prod& npm run win-deploy:prod"
   },
   "devDependencies": {
