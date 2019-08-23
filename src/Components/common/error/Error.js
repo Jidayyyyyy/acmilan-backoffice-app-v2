@@ -17,9 +17,10 @@ class ErrorForm extends Component {
         if (prevProps.promotionsMessage !== this.props.promotionsMessage || prevProps.customer_fbMessage !== this.props.customer_fbMessage ||
             prevProps.fotofanMessage !== this.props.fotofanMessage || 
             prevProps.loginMessage !== this.props.loginMessage || prevProps.map_poisMessage !== this.props.map_poisMessage ||
-            prevProps.parkingsMessage !==this.props.parkingsMessage || prevProps.quizzesMessage !==this.props.quizzesMessage) {
+            prevProps.parkingsMessage !==this.props.parkingsMessage || prevProps.quizzesMessage !==this.props.quizzesMessage ||
+            prevProps.motmMessage !== this.props.motmMessage) {
           this.setState({
-            message: this.props.promotionsMessage || this.props.customer_fbMessage || this.props.fotofanMessage || this.props.loginMessage || this.props.map_poisMessage || this.props.parkingsMessage || this.props.quizzesMessage || ''
+            message: this.props.promotionsMessage || this.props.customer_fbMessage || this.props.fotofanMessage || this.props.loginMessage || this.props.map_poisMessage || this.props.parkingsMessage || this.props.quizzesMessage || this.props.motmMessage || ''
           })
         }
     }
@@ -40,6 +41,7 @@ const mapStateToProps = (store) => {
         promotionsMessage: store.promotions.error,
         customer_fbMessage: store.customer_fb.error,
         fotofanMessage: store.fotofan.error,
+        motmMessage: store.motm.error,
         loginMessage: store.login.error,
         map_poisMessage: store.map_pois.error,
         parkingsMessage: store.parkings.error,

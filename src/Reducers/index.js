@@ -9,6 +9,7 @@ import fotofan from './fotofanReducer';
 import parkings from './parkingsReducer';
 import quizzes from './triviaReducer';
 import promotions from './informationOffersReducer';
+import motm from './manOfTheMatchReducer';
 
 export default combineReducers({
   login,
@@ -19,5 +20,6 @@ export default combineReducers({
   parkings,
   promotions,
   quizzes,
+  motm,
   form: formReducer
 });

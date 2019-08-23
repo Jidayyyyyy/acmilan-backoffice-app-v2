@@ -8,6 +8,7 @@ import CSSModules from 'react-css-modules';
 
 import editIcon from './img/edit.svg';
 import deleteIcon from './img/delete.svg';
+import resultIcon from './img/result.svg';
 
 import styles from './ActionButton.css';
 
@@ -18,8 +19,20 @@ class ActionButton extends Component {
   }
 
   render() {
-    let image = this.props.image || ''
-    image = this.props.title === 'Edit' ? editIcon : this.props.title === 'Delete' ? deleteIcon : image
+    let image = this.props.image || '';
+    switch (this.props.title) {
+      case 'Edit':
+        image = editIcon;
+        break;
+      case 'Delete':
+        image = deleteIcon;
+        break;
+      case 'Results':
+        image = resultIcon;
+        break;
+      default:
+        break;
+    };
     return (
       <div styleName={classNames({
         "container": true,

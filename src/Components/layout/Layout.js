@@ -11,6 +11,7 @@ import Menu from '../menu/Menu';
 
 import Login from '../login/Login';
 import Fotofan from '../fotofan/Fotofan';
+import ManOfTheMatch from '../manOfTheMatch/ManOfTheMatch';
 import MapPOIs from '../map_pois/MapPOIs';
 import CustomerFeedback from '../customer_feedback/CustomerFeedback';
 import TriviaQuizz from '../trivia_quizz/TriviaQuizz';
@@ -38,9 +39,9 @@ class Layout extends Component {
                 { this.props.haveToken ?
                   <Switch>
                     <Redirect exact from="/" to="/fotofan" />
-                    <Redirect exact from="/login" to="/fotofan" />
+                    <Redirect exact from="/login" to="/motm" />
                     <Route exact path="/motm" render={({ match }) => (
-                      <div> Man Of the match </div>
+                      <ManOfTheMatch match={match} />
                     )} />
                     <Route exact path="/fotofan" render={({ match }) => (
                       <Fotofan match={match} />

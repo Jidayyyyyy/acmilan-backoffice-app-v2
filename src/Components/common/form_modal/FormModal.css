@@ -12,6 +12,10 @@
   width: 750px
 }
 
+.modalMotm {
+  width: 750px
+}
+
 .modal-container h2 {
   height: 70px;
   line-height: 70px;
@@ -33,7 +37,7 @@
   z-index: 20;
 }
 
-.modal-header {
+.modal-header, .info-modal-header {
   text-align: center;
   display: grid;
   font-size: 20px;
@@ -43,4 +47,33 @@
   background-color: var(--redPrimary);
   color: var(--white);
   padding: 30px;
+}
+
+.info-modal-header {
+  font-family: 'PT Serif', serif;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.info-modal-header .title p {
+  margin: 0;
+}
+
+.info-modal-header .title p:first-child {
+  font-weight: bold;
+}
+
+.info-modal-header .title p:last-child {
+  font-weight: normal;
+  font-size: 0.75em;
+}
+
+.info-modal-header .close-button {
+  height: 100%;
+  padding: 10px;
+}
+
+.info-modal-header .close-button:hover {
+  cursor: pointer;
 }

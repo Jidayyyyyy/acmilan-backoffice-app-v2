@@ -19,3 +19,28 @@ export const statusToError = status => {
       return 'Something went wrong';
   }
 };
+
+export const motmsFormatter = motms => (
+  motms.map(motm => ({
+    ...motm,
+    matchName: motm.home_team_name + ' - ' + motm.away_team_name,
+    players: motm.players.map(player => ({
+      ...player,
+      name: player.firstname + ' ' + player.lastname,
+    }))
+  }))
+)
+
+export const matchesFormatter = matches => (
+  matches.map(match => ({
+    id: match.id,
+    name: match.team_home + ' - ' + match.team_away,
+  }))
+)
+
+export const lineupFormatter = lineup => (
+  lineup.map(player => ({
+    id: player.player_provider_id,
+    name: player.firstname + ' ' + player.lastname,
+  }))
+)

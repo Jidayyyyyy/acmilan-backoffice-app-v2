@@ -6,6 +6,13 @@ const parking_create = 'PARKING_CREATE';
 const parking_update = 'PARKING_UPDATE';
 const parking_delete = 'PARKING_DELETE';
 
+const motm_fetch = 'MOTM_FETCH';
+const motm_create = 'MOTM_CREATE';
+const motm_update = 'MOTM_UPDATE';
+const motm_delete = 'MOTM_DELETE';
+const matches_fetch = 'MATCHES_FETCH';
+const lineup_fetch = 'LINEUP_FETCH';
+
 const m_categories_fetch = 'M_CATEGORIES_FETCH';
 const m_category_create = 'M_CATEGORY_CREATE';
 const m_category_edit = 'M_CATEGORY_EDIT';
@@ -86,4 +93,10 @@ export const types = {
   promotion_create,
   promotion_update,
   promotion_delete,
+  motm_fetch,
+  motm_create,
+  motm_update,
+  motm_delete,
+  matches_fetch,
+  lineup_fetch,
 }

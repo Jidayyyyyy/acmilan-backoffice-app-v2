@@ -23,8 +23,9 @@ class Formular extends Component {
       inputValues: props.formularValue.inputs,
       pushForm: false,
       uploadedFile: '',
-      start_date: moment().tz('Australia/Sydney'),
-      end_date: moment().tz('Australia/Sydney'),
+      isCheckboxListDisabled: false,
+      start_date: moment(),
+      end_date: moment(),
       start_dateCalendar: false,
       end_dateCalendar: false,
       list_active: false
@@ -54,7 +55,7 @@ class Formular extends Component {
         } else if (item.type === 'datetime-local') {
           if(inputValue[i].value){
             this.setState({
-              [item.name]: moment(inputValue[i].value,'X').tz('Australia/Sydney')
+              [item.name]: moment(inputValue[i].value)
             });
           }
         }
@@ -80,7 +81,7 @@ class Formular extends Component {
         } else if (item.type === 'datetime-local') {
           if(inputValue[i].value){
             this.setState({
-              [item.name]: moment(inputValue[i].value,'X').tz('Australia/Sydney')
+              [item.name]: moment(inputValue[i].value)
             });
           }
         }
@@ -253,12 +254,12 @@ class Formular extends Component {
     if (this.state[`${name}Calendar`]) {
       return (
         <div styleName="form-calendar">
-        <InputMoment
-          moment={this.state[name]}
-          onChange={(value) => this.setValues(value, name)}
-          locale="en"
-        />
-      </div>
+          <InputMoment
+            moment={this.state[name]}
+            onChange={(value) => this.setValues(value, name)}
+            locale="en"
+          />
+        </div>
       );
     }
     return null;
@@ -293,6 +294,23 @@ class Formular extends Component {
     }
   }
 
+  handleCheckboxListChange = (e) => {
+    const isChecked = e.target.checked;
+    const position = this.getInputFromName('checkbox-list-limit');
+    const values = this.state.inputValues[position].value;
+
+    if (!isChecked) {
+      if (values && values.length === 4) {
+        this.setState({ isCheckboxListDisabled: false });
+      }
+    } else {
+      if (values && values.length === 3) {
+        this.setState({ isCheckboxListDisabled: true })
+      }
+    }
+    this.updateInputValue(e);
+  }
+
   renderInput(item) {
     switch (item.type) {
       case "boolean":
@@ -306,6 +324,41 @@ class Formular extends Component {
             checkedIcon={false}
           />
         );
+      case "checkbox-list-limit":
+        const position = this.getInputFromName('checkbox-list-limit');
+        const values = this.state.inputValues[position].value;
+
+        return (  <React.Fragment>
+            <Label>Players ({(values && values.length) || 0}/{item.countLimit}):</Label>
+            <div styleName="checkbox-list-limit-container">
+            {
+              item.options.map(player => {
+                const { id } = player;
+                return (<div key={id} styleName="checkbox-list-limit-line">
+                  <label>
+                    {player.name}
+                    <input 
+                      type='checkbox'
+                      name='checkbox-list-limit'
+                      value={id}
+                      checked={(values && values.includes(id)) || false}
+                      onChange={this.handleCheckboxListChange}
+                      disabled={this.state.isCheckboxListDisabled && values && !values.includes(id)}
+                    />
+                    <span styleName="checkmark"></span>
+                  </label>
+                </div>)
+              })
+            }
+            </div>
+          </React.Fragment>)
+      case "results-info":
+        const { players } = this.props.element;
+
+        return players && players.map(player => (<div styleName="player-bar" key={player.player_provider_id}>
+            <p><span styleName="player-name">{player.name}</span> <span styleName="bar-data">{Math.floor(parseFloat(player.percentage))}% - {player.votes.toLocaleString("de-DE")} votes</span></p>
+            <progress styleName="progress-bar" value={Math.floor(parseFloat(player.percentage))} max="100"></progress>
+          </div>))
       case "file":
         const name = this.state.inputValues[2].name === 'picto' ? "picto" : this.state.inputValues[2].name === 'picture_url' ? "picture_url" : "image";
 
@@ -333,11 +386,11 @@ class Formular extends Component {
           </div>
         );
       case "datetime-local":
-        const fullDate = this.state[item.name] ? moment(this.state[item.name], "X").tz('Australia/Sydney').format("DD/MM/YY hh:mmA Z") : moment().format("DD/MM/YY hh:mmA Z");
+        const fullDate = this.state[item.name] ? moment(this.state[item.name]).format("MM/DD/YY - HH:mm") : moment().format("MM/DD/YY - HH:mm");
 
         return (
           <div styleName="form-date" id={item.name} onClick={e => this.displayCalendar(e, item.name)}>
-            <img src={calendar} alt="Calendar" />
+            {this.isImage && <img src={calendar} alt="Calendar" />}
             {fullDate}
             {this.getCalendar(item.name)}
           </div>
@@ -357,7 +410,7 @@ class Formular extends Component {
             type={item.type}
             value={loadItem ? loadItem.id : item.value || item.options[0].id}
             onChange={this.updateInputValue}
-            disabled={item.name === 'push_landing' && disabledPushSelect}
+            disabled={(item.name === 'push_landing' && disabledPushSelect) || item.isEdit}
           >
           { item.options && item.options.length > 0 ?
             item.options.map((option, i) => {
@@ -556,11 +609,11 @@ class Formular extends Component {
       'form-submit': true,
       [`buttons-${this.props.formularValue.isForm}`] : this.props.formularValue.isForm
     });
-
+    const { infoModal } = this.props.formularValue;
     return (
       <Form onSubmit={e => this.handleSubmit(e)} styleName={formClassName}>
         {this.renderInputs()}
-        <div styleName={buttonClassName}>
+        {!infoModal && (<div styleName={buttonClassName}>
           <ActionButton
             title={this.props.formularValue.layoutButton || "Publish"}
             disabled={!this.props.formValid}
@@ -572,7 +625,7 @@ class Formular extends Component {
             :
             null
           }
-        </div>
+        </div>)}
         <ErrorForm />
       </Form>
     );

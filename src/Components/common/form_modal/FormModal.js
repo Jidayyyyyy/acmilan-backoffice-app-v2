@@ -11,6 +11,15 @@ import styles from './FormModal.css';
 Modal.setAppElement('#root');
 
 class FormModal extends Component {
+    getInfoResultsHeader = () => {
+        return (
+            <React.Fragment>
+                <p>{this.props.element.matchName}</p>
+                <p>{this.props.element.total_votes} votes</p>
+            </React.Fragment>
+        );
+    }
+
     render() {
         var modalClassName = classNames({
             'modal-container': true,
@@ -24,9 +33,19 @@ class FormModal extends Component {
                     styleName={modalClassName}
                     overlayClassName={this.props.styles["modal-overlay"]}
                 >
-                    <div styleName="modal-header">
+                    {
+                        !this.props.formularValue.infoModal ?
+                        <div styleName="modal-header">
                             {this.props.title}
-                    </div>
+                        </div> :
+                        <div styleName="info-modal-header">
+                            <div></div>
+                            <div styleName="title">
+                                {this.getInfoResultsHeader()}
+                            </div>
+                            <div styleName="close-button" onClick={this.props.closeModal}>close</div>
+                        </div>
+                    }
                     <Formular
                         formularValue={this.props.formularValue}
                         validateField={this.props.validateField}
