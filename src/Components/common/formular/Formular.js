@@ -161,7 +161,9 @@ class Formular extends Component {
     this.setState({
       inputValues: inputValues
     }, () => {
-      if (this.props.validateField)
+      if(this.props.updateField)
+        this.props.updateField(this.state.inputValues);
+      if(this.props.validateField)
         this.props.validateField(this.state.inputValues);
     });
   }
@@ -245,7 +247,9 @@ class Formular extends Component {
     this.setState({
       inputValues: inputValues
     }, () => {
-      if (this.props.validateField)
+      if(this.props.updateField)
+        this.props.updateField(this.state.inputValues);
+      if(this.props.validateField)
         this.props.validateField(this.state.inputValues);
     });
   }
@@ -355,7 +359,7 @@ class Formular extends Component {
       case "results-info":
         const { players } = this.props.element;
 
-        return players && players.map(player => (<div styleName="player-bar" key={player.player_provider_id}>
+        return players && players.map(player => (<div styleName="player-bar" key={player.providerid}>
             <p><span styleName="player-name">{player.name}</span> <span styleName="bar-data">{Math.floor(parseFloat(player.percentage))}% - {player.votes.toLocaleString("de-DE")} votes</span></p>
             <progress styleName="progress-bar" value={Math.floor(parseFloat(player.percentage))} max="100"></progress>
           </div>))

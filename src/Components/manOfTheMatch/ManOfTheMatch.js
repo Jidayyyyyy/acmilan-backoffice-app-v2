@@ -33,7 +33,6 @@ class ManOfTheMatch extends Component {
 	componentDidMount() {
 		this.props.initMotms();
 		this.props.initMatches();
-		this.props.initLineup();
 	}
 
 	componentDidUpdate(prevProps) {
@@ -50,14 +49,14 @@ class ManOfTheMatch extends Component {
 	getFormular = () => {
 		const { matches, lineup } = this.props;
 		let formular = {};
-    switch (this.state.typeModal) {
-      case 'Delete':
-        formular = {
+		switch (this.state.typeModal) {
+			case 'Delete':
+				formular = {
 					...this.state.formular,
 					layoutButton: "Delete",
 					closeLibelle: "Cancel"
 				};
-        break;
+				break;
 			case 'Results':
 				formular = {
 					...this.state.formular,
@@ -66,50 +65,51 @@ class ManOfTheMatch extends Component {
 						{
 							type: "results-info",
 							name: "results-info",
-						},
-					],
+						}
+					]
 				}
 				break;
 			default:
-			formular = {
-				...this.state.formular,
-				inputs: [
-					{
-						type: "select",
-						label: "Match",
-						name: "match",
-						isEdit: this.state.typeModal === 'Edit',
-						options: matches,
-					},
-					{
+				formular = {
+					...this.state.formular,
+					inputs: [
+						{
+							type: "select",
+							label: "Match",
+							name: "matchid",
+							isEdit: this.state.typeModal === 'Edit',
+							options: matches,
+						},
+						{
 							type: "datetime-local",
 							label: "Start",
 							name: "start_date",
 							isImage: false,
 							isMandatory: false
-					},
-					{
+						},
+						{
 							type: "datetime-local",
 							label: "End",
 							name: "end_date",
 							isImage: false,
 							isMandatory: false
-					},
-					{
+						},
+						{
 							type: "checkbox-list-limit",
 							countLimit: 4,
 							name: "checkbox-list-limit",
 							isMandatory: false,
 							options: lineup && lineup.sort((a, b) => a.name - b.name)
-					},
-				],
-			};
-      break;
+						}
+					]
+				};
+				break;
 		};
 		return formular;
 	}
 
 	showModal = async (type, element) => {
+		element && element.matchid && (await this.props.initLineup(element.matchid));
 		await this.setState({
 			modalIsOpen: true,
 			typeModal: type
@@ -122,7 +122,7 @@ class ManOfTheMatch extends Component {
 	initMotm = async (element) => {
 		element = {
 			...element,
-			"checkbox-list-limit": element.players.map(player => player.player_provider_id),
+			"checkbox-list-limit": element.players.map(player => player.providerid),
 		}
 		await this.setState({
 			motm: element,
@@ -131,7 +131,19 @@ class ManOfTheMatch extends Component {
 		});
 	}
 
-	validateField = (inputValues) => {
+	updateField = async (inputValues) => {
+		const selectedmatch = Array.isArray(inputValues) ? inputValues.find(i => i.name === 'matchid') : inputValues ? inputValues.matchid : undefined;
+		if(selectedmatch && selectedmatch.value) {
+			await this.props.initLineup(selectedmatch.value);
+			const playerslist = Array.isArray(inputValues) ? inputValues.find(i => i.name === 'checkbox-list-limit') : inputValues ? inputValues['checkbox-list-limit'] : undefined;
+			if(playerslist && playerslist.options) {
+				playerslist.options = this.props.lineup;
+				this.setState({ inputValues: inputValues });
+			}
+		}
+	}
+
+	validateField = async (inputValues) => {
 		let validation = {};
 		inputValues.forEach(item => {
 			validation = {
@@ -139,7 +151,9 @@ class ManOfTheMatch extends Component {
 				[item.name]: item.value
 			};
 		});
-		if (validation.match && validation.start_date && validation.end_date && validation['checkbox-list-limit'] && validation['checkbox-list-limit'].length === 4 && moment(validation.start_date).isBefore(validation.end_date)) {
+		if (validation.matchid &&
+			validation.start_date && validation.end_date && moment(validation.start_date).isBefore(validation.end_date) &&
+			validation['checkbox-list-limit'] && validation['checkbox-list-limit'].length <= 4) {
 			this.setState({ formValid: true });
 		} else {
 			this.setState({ formValid: false });
@@ -156,8 +170,8 @@ class ManOfTheMatch extends Component {
 			return null;
 		});
 		if (this.state.idMotm) {
-				data.id = this.state.idMotm;
-				this.props.updateMotm(data);
+			data.id = this.state.idMotm;
+			this.props.updateMotm(data);
 		} else {
 			this.props.createMotm(data);
 		}
@@ -198,6 +212,7 @@ class ManOfTheMatch extends Component {
 					/>
 					<FormModal
 						formularValue={formularValue}
+						updateField={this.updateField}
 						validateField={this.validateField}
 						handleSubmit={typeModal === "Delete" ? this.deleteMotm : this.createMotm}
 						element={motm}
@@ -236,10 +251,10 @@ const mapDispatchToProps = dispatch => ({
 		dispatch(motmAction.fetchMotms());
 	},
 	async initMatches() {
-		dispatch(motmAction.fetchMatches());
+		dispatch(motmAction.fetchFixtures());
 	},
-	async initLineup() {
-		dispatch(motmAction.fetchLineup());
+	async initLineup(matchid) {
+		await dispatch(motmAction.fetchLineup(matchid));
 	},
 	async createMotm(value) {
 		await dispatch(motmAction.createMotm(value));

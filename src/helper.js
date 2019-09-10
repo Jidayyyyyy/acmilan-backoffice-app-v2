@@ -31,16 +31,16 @@ export const motmsFormatter = motms => (
   }))
 )
 
-export const matchesFormatter = matches => (
+export const fixturesFormatter = matches => (
   matches.map(match => ({
     id: match.id,
-    name: match.team_home + ' - ' + match.team_away,
+    name: match.home_team + ' - ' + match.away_team,
   }))
 )
 
 export const lineupFormatter = lineup => (
   lineup.map(player => ({
-    id: player.player_provider_id,
+    id: player.providerid,
     name: player.firstname + ' ' + player.lastname,
   }))
 )

@@ -48,6 +48,7 @@ class FormModal extends Component {
                     }
                     <Formular
                         formularValue={this.props.formularValue}
+                        updateField={this.props.updateField}
                         validateField={this.props.validateField}
                         formValid={this.props.formValid}
                         element={this.props.element}

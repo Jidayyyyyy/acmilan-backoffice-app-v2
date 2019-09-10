@@ -21,10 +21,10 @@ const fetchMotms = () => {
   };
 }
 
-const fetchMatches = () => {
+const fetchFixtures = () => {
   return {
-    type: types.matches_fetch,
-    payload: fetch(config.motm_address + 'matches', { method: 'GET', headers: {
+    type: types.fixtures_fetch,
+    payload: fetch(config.motm_address + 'fixtures', { method: 'GET', headers: {
       'Token': config.motm_token
     }}).then(res => {
       if (res.status !== 200) {
@@ -38,10 +38,10 @@ const fetchMatches = () => {
   };
 }
 
-const fetchLineup = () => {
+const fetchLineup = (matchid) => {
   return {
-    type: types.lineup_fetch,
-    payload: fetch(config.motm_address + 'matches/lineup', { method: 'GET', headers: {
+    type: types.fixtures_players_fetch,
+    payload: fetch(`${config.motm_address}fixtures/${matchid}/players`, { method: 'GET', headers: {
       'Token': config.motm_token
     }}).then(res => {
       if (res.status !== 200) {
@@ -59,8 +59,8 @@ const createMotm = (data) => {
   const body = {
     start_date: moment.utc(data.start_date).format(),
     end_date: moment.utc(data.end_date).format(),
-    match: data.match,
-    lineUp: data['checkbox-list-limit'],
+    matchid: data.matchid,
+    players: data['checkbox-list-limit'],
   };
 
   return {
@@ -86,8 +86,8 @@ const updateMotm = (data) => {
   const body = {
     start_date: moment.utc(data.start_date).format(),
     end_date: moment.utc(data.end_date).format(),
-    match: data.match,
-    lineUp: data['checkbox-list-limit'],
+    matchid: data.matchid,
+    players: data['checkbox-list-limit'],
   };
 
   return {
@@ -99,8 +99,9 @@ const updateMotm = (data) => {
       if (res.status !== 200) {
         return Promise.reject({ message: statusToError(res.status) });
       }
-
-      return Promise.resolve();
+      else {
+        return Promise.resolve();
+      }
     }).catch(err => {
       console.log(err);
       return Promise.reject(err);
@@ -117,8 +118,9 @@ const deleteMotm = (id) => {
       if (res.status !== 200) {
         return Promise.reject({ message: statusToError(res.status) });
       }
-
-      return res.json();
+      else {
+        return Promise.resolve(res.body);
+      }
     }).catch(err => {
       console.log(err);
       return Promise.reject(err);
@@ -128,7 +130,7 @@ const deleteMotm = (id) => {
 
 export const action = {
   fetchMotms,
-  fetchMatches,
+  fetchFixtures,
   fetchLineup,
   createMotm,
   updateMotm,

@@ -18,12 +18,12 @@ if (NODE_ENV === 'development') {
   acmilan_IP = 'https://acmilan-api-integ.netcosports.com/';
   acmilan_address = acmilan_IP + 'api/acmilan/';
   fotofan_address = acmilan_IP + 'api/fotofan/';
-  motm_address = acmilan_IP + 'api/motm/';
+  motm_address =  'http://localhost:3000/api/motm/';
   trivia_address = '';
   fan_assist_address = '';
   polling_address = '';
   fotofan_token = '123';
-  motm_token = '58b2e429f19c592942a36072c44bdfab';
+  motm_token = '123';
   trivia_token = '';
   fan_assist_token = '';
   app_id = '';
