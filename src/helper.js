@@ -26,7 +26,7 @@ export const motmsFormatter = motms => (
     matchName: motm.home_team_name + ' - ' + motm.away_team_name,
     players: motm.players.map(player => ({
       ...player,
-      name: player.firstname + ' ' + player.lastname,
+      name: player.known_name ? player.known_name : player.firstname + ' ' + player.lastname,
     }))
   }))
 )
@@ -41,6 +41,6 @@ export const fixturesFormatter = matches => (
 export const lineupFormatter = lineup => (
   lineup.map(player => ({
     id: player.providerid,
-    name: player.firstname + ' ' + player.lastname,
+    name: player.known_name ? player.known_name : player.firstname + ' ' + player.lastname,
   }))
 )
