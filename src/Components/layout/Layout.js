@@ -38,7 +38,7 @@ class Layout extends Component {
               <Col xs="12">
                 { this.props.haveToken ?
                   <Switch>
-                    <Redirect exact from="/" to="/fotofan" />
+                    <Redirect exact from="/" to="/motm" />
                     <Redirect exact from="/login" to="/motm" />
                     <Route exact path="/motm" render={({ match }) => (
                       <ManOfTheMatch match={match} />

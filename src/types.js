@@ -12,6 +12,8 @@ const motm_update = 'MOTM_UPDATE';
 const motm_delete = 'MOTM_DELETE';
 const fixtures_fetch = 'FIXTURES_FETCH';
 const fixtures_players_fetch = 'FIXTURES_PLAYERS_FETCH';
+const motm_set = 'MOTM_SET';
+const motm_reset = 'MOTM_RESET';
 
 const m_categories_fetch = 'M_CATEGORIES_FETCH';
 const m_category_create = 'M_CATEGORY_CREATE';
@@ -97,6 +99,8 @@ export const types = {
   motm_create,
   motm_update,
   motm_delete,
+  motm_set,
+  motm_reset,
   fixtures_fetch,
   fixtures_players_fetch,
 }

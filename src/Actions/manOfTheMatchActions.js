@@ -57,10 +57,10 @@ const fetchLineup = (matchid) => {
 
 const createMotm = (data) => {
   const body = {
-    start_date: moment.utc(data.start_date).format(),
-    end_date: moment.utc(data.end_date).format(),
+    start_date: moment(data.start_date).format(),
+    end_date: moment(data.end_date).format(),
     matchid: data.matchid,
-    players: data['checkbox-list-limit'],
+    players: data.players,
   };
 
   return {
@@ -128,6 +128,19 @@ const deleteMotm = (id) => {
   };
 }
 
+const setMotm = (motm) => {
+  return {
+    type: types.motm_set,
+    payload: motm,
+  }
+}
+
+const resetMotm = () => {
+  return {
+    type: types.motm_reset,
+  }
+}
+
 export const action = {
   fetchMotms,
   fetchFixtures,
@@ -135,4 +148,6 @@ export const action = {
   createMotm,
   updateMotm,
   deleteMotm,
+  setMotm,
+  resetMotm,
 };

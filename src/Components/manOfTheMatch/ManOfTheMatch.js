@@ -1,15 +1,15 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
-import moment from 'moment-timezone';
 
 import CSSModules from 'react-css-modules';
 
 import { action as motmAction } from '../../Actions/manOfTheMatchActions';
 
 import Search from '../common/search/Search';
-import FormModal from '../common/form_modal/FormModal';
+import Modal from '../common/modal/Modal';
 import MotmTable from './components/MotmTable';
 import ErrorForm from '../common/error/Error';
+import GameForm from './components/GameForm';
 
 import styles from './ManOfTheMatch.css';
 
@@ -18,16 +18,7 @@ class ManOfTheMatch extends Component {
 		// searchTerm: '00',
 		typeModal: null,
 		motm: {},
-		idMotm: null,
-		formValid: false,
 		modalIsOpen: false,
-		formular: {
-			inputs: [],
-			layoutButton: "",
-			closeLibelle: "",
-			showLibelle: true,
-			isForm: "motm"
-		}
 	};
 
 	componentDidMount() {
@@ -45,183 +36,116 @@ class ManOfTheMatch extends Component {
 			});
 		}
 	}
+	
+	getModal = () => {
+		const { typeModal } = this.state;
+		let modal;
 
-	getFormular = () => {
-		const { matches, lineup } = this.props;
-		let formular = {};
-		switch (this.state.typeModal) {
+		switch (typeModal) {
 			case 'Delete':
-				formular = {
-					...this.state.formular,
-					layoutButton: "Delete",
-					closeLibelle: "Cancel"
-				};
+				modal = 'delete'
 				break;
-			case 'Results':
-				formular = {
-					...this.state.formular,
-					infoModal: true,
-					inputs: [
-						{
-							type: "results-info",
-							name: "results-info",
-						}
-					]
-				}
+			case 'Results': 
+				modal = 'results'
+				break;
+			case 'Create': 
+				modal = (<GameForm onSubmit={this.createMotm} onHide={this.closeModal} />);
+				break;
+			case 'Edit': 
+				modal = (<GameForm onSubmit={this.createMotm} onHide={this.closeModal} isEdit={true} />);
 				break;
 			default:
-				formular = {
-					...this.state.formular,
-					inputs: [
-						{
-							type: "select",
-							label: "Match",
-							name: "matchid",
-							isEdit: this.state.typeModal === 'Edit',
-							options: matches,
-						},
-						{
-							type: "datetime-local",
-							label: "Start",
-							name: "start_date",
-							isImage: false,
-							isMandatory: false
-						},
-						{
-							type: "datetime-local",
-							label: "End",
-							name: "end_date",
-							isImage: false,
-							isMandatory: false
-						},
-						{
-							type: "checkbox-list-limit",
-							countLimit: 4,
-							name: "checkbox-list-limit",
-							isMandatory: false,
-							options: lineup && lineup.sort((a, b) => a.name - b.name)
-						}
-					]
-				};
 				break;
+		}
+		return modal;
+	}
+
+	createMotm = (values) => {
+		if (this.state.motm.idMotm) {
+			values.id = this.state.motm.idMotm;
+			this.props.updateMotm(values);
+		} else {
+			this.props.createMotm(values);
+		}
+		this.closeModal();
+	}
+
+	getModalProps = () => {
+		const { typeModal, motm } = this.state;
+		const withCloseButton = typeModal === 'Results' ? true : false;
+		let title, subTitle;
+
+		switch (typeModal) {
+			case 'Delete':
+			case 'Edit': 
+				title = typeModal + " a game";
+				break;
+			case 'Create': 
+				title = typeModal + " a new game";
+				break;
+			case 'Results': 
+				title = motm.matchName;
+				subTitle = motm.total_votes + ' votes';
+				break;
+			default:
+				break;
+		}
+
+		return {
+			title,
+			subTitle,
+			withCloseButton,
 		};
-		return formular;
 	}
 
 	showModal = async (type, element) => {
-		element && element.matchid && (await this.props.initLineup(element.matchid));
+		element && element.matchid && (await this.props.setMotm(element));
+		if (type !== 'Create') {
+			await this.setState({
+				motm: element,
+			});
+		};
 		await this.setState({
 			modalIsOpen: true,
 			typeModal: type
 		});
-		if (type !== 'Create') {
-			this.initMotm(element);
-		}
-	}
-
-	initMotm = async (element) => {
-		element = {
-			...element,
-			"checkbox-list-limit": element.players.map(player => player.providerid),
-		}
-		await this.setState({
-			motm: element,
-			idMotm: element.id,
-			formValid: true
-		});
-	}
-
-	updateField = async (inputValues) => {
-		const selectedmatch = Array.isArray(inputValues) ? inputValues.find(i => i.name === 'matchid') : inputValues ? inputValues.matchid : undefined;
-		if(selectedmatch && selectedmatch.value) {
-			await this.props.initLineup(selectedmatch.value);
-			const playerslist = Array.isArray(inputValues) ? inputValues.find(i => i.name === 'checkbox-list-limit') : inputValues ? inputValues['checkbox-list-limit'] : undefined;
-			if(playerslist && playerslist.options) {
-				playerslist.options = this.props.lineup;
-				this.setState({ inputValues: inputValues });
-			}
-		}
-	}
-
-	validateField = async (inputValues) => {
-		let validation = {};
-		inputValues.forEach(item => {
-			validation = {
-				...validation,
-				[item.name]: item.value
-			};
-		});
-		if (validation.matchid &&
-			validation.start_date && validation.end_date && moment(validation.start_date).isBefore(validation.end_date) &&
-			validation['checkbox-list-limit'] && validation['checkbox-list-limit'].length <= 4) {
-			this.setState({ formValid: true });
-		} else {
-			this.setState({ formValid: false });
-		}
-	}
-
-	createMotm = (values) => {
-		let data = this.state.parking || {};
-		values.map(item => {
-			data = {
-				...data,
-				[item.name]: item.value
-			}
-			return null;
-		});
-		if (this.state.idMotm) {
-			data.id = this.state.idMotm;
-			this.props.updateMotm(data);
-		} else {
-			this.props.createMotm(data);
-		}
-		this.closeModal();
-	}
-
-	deleteMotm = () => {
-		this.props.deleteMotm(this.state.idMotm);
-		this.closeModal();
 	}
 
 	closeModal = () => {
 		this.setState({
+			modalIsOpen: false,
 			typeModal: null,
 			motm: {},
-			idMotm: null,
-			formValid: false,
-			modalIsOpen: false
 		});
+		this.props.resetMotm();
 	}
 
 	render() {
 		const { motmList } = this.props;
-		const { typeModal, motm } = this.state;
-		const modalTitle = typeModal + ' a game';
-		const actionButtons = [{
+		const { modalIsOpen } = this.state;
+		const { title, subTitle, withCloseButton } = this.getModalProps();
+		const createButton = [{
 			action: () => this.showModal('Create'),
 			title: 'Create a new game',
 			type: "Create"
 		}];
-		const formularValue = this.getFormular();
+
 		return (
 			<div styleName="container">
 					<Search
 						items={motmList}
 						keys="matchName"
-						buttons={actionButtons}
+						buttons={createButton}
 					/>
-					<FormModal
-						formularValue={formularValue}
-						updateField={this.updateField}
-						validateField={this.validateField}
-						handleSubmit={typeModal === "Delete" ? this.deleteMotm : this.createMotm}
-						element={motm}
-						formValid={this.state.formValid}
-						modalIsOpen={this.state.modalIsOpen}
-						stylesModal="modalMotm"
-						closeModal={this.closeModal}
-						title={modalTitle}
-					/>
+					<Modal 
+						show={modalIsOpen} 
+						onHide={this.closeModal}
+						title={title}
+						subTitle={subTitle}
+						withCloseButton={withCloseButton}
+					>
+						{this.getModal()}
+					</Modal>
 					<ErrorForm />
 					<div styleName="content-body">
 						{	motmList && motmList.length > 0
@@ -255,6 +179,12 @@ const mapDispatchToProps = dispatch => ({
 	},
 	async initLineup(matchid) {
 		await dispatch(motmAction.fetchLineup(matchid));
+	},
+	setMotm(motm) {
+		dispatch(motmAction.setMotm(motm));
+	},
+	resetMotm(motm) {
+		dispatch(motmAction.resetMotm());
 	},
 	async createMotm(value) {
 		await dispatch(motmAction.createMotm(value));

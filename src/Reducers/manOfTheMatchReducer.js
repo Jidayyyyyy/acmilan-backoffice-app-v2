@@ -5,7 +5,7 @@ const manOfThenMatch_init = {
   motmList: null,
   matches: null,
   lineup: [],
-  motm: {},
+  motm: null,
   request_info: "",
   error: null
 };
@@ -33,14 +33,12 @@ export default function motm(state = manOfThenMatch_init, action) {
     case (types.motm_delete + '_FULFILLED'): return {
       ...state,
       request_info: '',
-      motm: {},
     };
     case (types.motm_fetch + '_FULFILLED'): {
         return {
           ...state,
           motmList: motmsFormatter(action.payload),
           request_info: '',
-          motm: {},
         };
     }
     case (types.fixtures_fetch + '_FULFILLED'): {
@@ -48,7 +46,6 @@ export default function motm(state = manOfThenMatch_init, action) {
           ...state,
           matches: fixturesFormatter(action.payload),
           request_info: '',
-          motm: {},
         };
     }
     case (types.fixtures_players_fetch + '_FULFILLED'): {
@@ -56,7 +53,6 @@ export default function motm(state = manOfThenMatch_init, action) {
           ...state,
           lineup: lineupFormatter(action.payload),
           request_info: '',
-          motm: {},
         };
     }
     case (types.motm_fetch + '_REJECTED'):
@@ -68,6 +64,18 @@ export default function motm(state = manOfThenMatch_init, action) {
       return {
         ...state,
         error: action.payload.message
+      };
+    }
+    case (types.motm_set): {
+      return {
+        ...state,
+        motm: action.payload
+      };
+    }
+    case (types.motm_reset): {
+      return {
+        ...state,
+        motm: null
       };
     }
     default: {

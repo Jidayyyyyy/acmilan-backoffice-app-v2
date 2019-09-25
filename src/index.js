@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
 
+import 'react-datetime/css/react-datetime.css';
 import './styles/index.css';
 import './styles/colors.css';
 import 'react-table/react-table.css';

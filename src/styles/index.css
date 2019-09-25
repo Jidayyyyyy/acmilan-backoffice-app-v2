@@ -187,3 +187,20 @@ $accent-fore: #ffffff; */
   background-color: #ffffff !important;
   border-color: #e03612 !important;
 }
+
+:global .rdtPicker td.rdtToday:before {
+  content: '';
+  display: inline-block;
+  border-left: 7px solid transparent;
+  border-bottom: 7px solid #e03612;
+  border-top-color: rgba(0, 0, 0, 0.2);
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+}
+:global .rdtPicker td.rdtActive,
+:global .rdtPicker td.rdtActive:hover {
+  background-color: #e03612;
+  color: #fff;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.25);
+}

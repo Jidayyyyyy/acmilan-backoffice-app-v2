@@ -26,6 +26,7 @@
     "react": "^16.5.2",
     "react-chat-elements": "^10.1.1",
     "react-css-modules": "^4.7.7",
+    "react-datetime": "^2.16.3",
     "react-dev-utils": "^5.0.0",
     "react-dom": "^16.5.2",
     "react-input-moment": "^1.7.10",
