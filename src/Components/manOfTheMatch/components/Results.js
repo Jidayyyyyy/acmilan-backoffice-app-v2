@@ -7,7 +7,7 @@ import styles from './Results.css';
 let Results = props => {
   const { players } = props.motm;
 
-  return (<div styleName="results-container">
+  return (<div styleName="results-container"><div>
     {
     players && players.map(player => (
     <div styleName="player-bar" key={player.providerid}>
@@ -15,7 +15,7 @@ let Results = props => {
       <progress styleName="progress-bar" value={Math.floor(parseFloat(player.percentage))} max="100"></progress>
     </div>))
     }
-    </div>)
+    </div></div>)
 };
 
 const mapStateToProps = ({ motm: {  motm } }) => ({
