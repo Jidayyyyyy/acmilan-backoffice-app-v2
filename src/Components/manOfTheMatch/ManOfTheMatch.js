@@ -10,6 +10,7 @@ import Modal from '../common/modal/Modal';
 import MotmTable from './components/MotmTable';
 import ErrorForm from '../common/error/Error';
 import GameForm from './components/GameForm';
+import Results from './components/Results';
 
 import styles from './ManOfTheMatch.css';
 
@@ -46,7 +47,7 @@ class ManOfTheMatch extends Component {
 				modal = 'delete'
 				break;
 			case 'Results': 
-				modal = 'results'
+				modal = (<Results/>)
 				break;
 			case 'Create': 
 				modal = (<GameForm onSubmit={this.createMotm} onHide={this.closeModal} />);
