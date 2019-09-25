@@ -11,6 +11,7 @@ import MotmTable from './components/MotmTable';
 import ErrorForm from '../common/error/Error';
 import GameForm from './components/GameForm';
 import Results from './components/Results';
+import DeleteGameForm from './components/DeleteGameForm';
 
 import styles from './ManOfTheMatch.css';
 
@@ -44,7 +45,7 @@ class ManOfTheMatch extends Component {
 
 		switch (typeModal) {
 			case 'Delete':
-				modal = 'delete'
+				modal = (<DeleteGameForm onSubmit={this.deleteMotm} onHide={this.closeModal} />)
 				break;
 			case 'Results': 
 				modal = (<Results/>)
@@ -62,12 +63,17 @@ class ManOfTheMatch extends Component {
 	}
 
 	createMotm = (values) => {
-		if (this.state.motm.idMotm) {
-			values.id = this.state.motm.idMotm;
+		if (this.state.motm.id) {
+			values.id = this.state.motm.id;
 			this.props.updateMotm(values);
 		} else {
 			this.props.createMotm(values);
 		}
+		this.closeModal();
+	}
+
+	deleteMotm = () => {
+		this.props.deleteMotm(this.state.motm.id);
 		this.closeModal();
 	}
 
@@ -184,7 +190,7 @@ const mapDispatchToProps = dispatch => ({
 	setMotm(motm) {
 		dispatch(motmAction.setMotm(motm));
 	},
-	resetMotm(motm) {
+	resetMotm() {
 		dispatch(motmAction.resetMotm());
 	},
 	async createMotm(value) {
