@@ -67,7 +67,7 @@ class MotmTable extends Component {
             data ?
             <div>
                 <ReactTable
-                    data={data}
+                    data={[...data]}
                     columns={columns}
                     showPagination={false}
                     sortable={false}
