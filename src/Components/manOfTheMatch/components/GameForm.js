@@ -12,19 +12,19 @@ import ActionButton from '../../common/actionbutton/ActionButton';
 import styles from './GameForm.css';
 
 let GameForm = props => {
-  const { handleSubmit, matches, lineup, initLineup, onHide, valid } = props;
+  const { handleSubmit, matches, lineup, initLineup, onHide, invalid } = props;
 
   return (
     <form styleName="game-form" onSubmit={handleSubmit}>
       <div styleName="select-match">
-        <Field name="matchid" component={Selection} options={matches} onChange={(e, value) => initLineup(value)} label="Match:" />
+        <Field name="matchid" component={Selection} options={matches} onChange={(e, value) => initLineup(value)} label="Match:" required/>
       </div>
       <div styleName="dates">
         <div>
-          <Field name="startDate" component={DatePicker} label="Start:" />
+          <Field name="startDate" component={DatePicker} label="Start:" required/>
         </div>
         <div>
-          <Field name="endDate" component={DatePicker} label="End:" />
+          <Field name="endDate" component={DatePicker} label="End:" required/>
         </div>
       </div>
       <div styleName="players">
@@ -33,7 +33,7 @@ let GameForm = props => {
       <div styleName="buttons">
         <ActionButton
           title="Publish"
-          disabled={!valid}
+          disabled={invalid}
         />
         <ActionButton title="Cancel" action={onHide} name="buttonCancel" />
       </div>
@@ -43,20 +43,10 @@ let GameForm = props => {
   );
 };
 
-const validate = (values) => {
-  console.log(values);
-  let errors = {};
-  if (!values.players || values.players.length !== 4) {
-    errors._error = "Invalid form";
-  }
-  return errors;
-}
-
 GameForm = CSSModules(GameForm, styles, { allowMultiple: true, handleNotFoundStyleName: 'log' });
 
 GameForm = reduxForm({
   form: 'gameForm',
-  validate,
   enableReinitialize: true,
 })(GameForm);
 

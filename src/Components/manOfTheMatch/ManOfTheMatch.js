@@ -51,10 +51,10 @@ class ManOfTheMatch extends Component {
 				modal = (<Results/>)
 				break;
 			case 'Create': 
-				modal = (<GameForm onSubmit={this.createMotm} onHide={this.closeModal} />);
+				modal = (<GameForm onSubmit={this.createMotm} onHide={this.closeModal} validate={this.validateForm}/>);
 				break;
 			case 'Edit': 
-				modal = (<GameForm onSubmit={this.createMotm} onHide={this.closeModal} isEdit={true} />);
+				modal = (<GameForm onSubmit={this.createMotm} onHide={this.closeModal} isEdit={true} validate={this.validateForm}/>);
 				break;
 			default:
 				break;
@@ -125,6 +125,22 @@ class ManOfTheMatch extends Component {
 			motm: {},
 		});
 		this.props.resetMotm();
+	}
+
+	validateForm = (values, form) => {
+		if(!values.match_id) {
+			return { _error: 'Match should be selected' };
+		}
+		else if(!values.start_date) {
+			return { _error: 'Start date should be selected' };
+		}
+		else if(!values.end_date) {
+			return { _error: 'End date should be selected' };
+		}
+		else if (Array.isArray(values.players) && values.players.length > 4) {
+			return { _error: 'Players number execed limit of 4' };
+		}
+		else return { };
 	}
 
 	render() {
