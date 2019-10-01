@@ -87,7 +87,7 @@ const updateMotm = (data) => {
     start_date: moment.utc(data.start_date).format(),
     end_date: moment.utc(data.end_date).format(),
     matchid: data.matchid,
-    players: data['checkbox-list-limit'],
+    players: data.players,
   };
 
   return {
