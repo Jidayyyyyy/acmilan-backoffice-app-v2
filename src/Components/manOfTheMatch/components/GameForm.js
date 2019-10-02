@@ -51,7 +51,7 @@ GameForm = reduxForm({
 })(GameForm);
 
 const mapStateToProps = ({ motm: { matches, lineup, motm } }) => ({
-	matches,
+  matches,
   lineup,
   initialValues: {
     matchid: motm && motm.matchid,
@@ -62,17 +62,17 @@ const mapStateToProps = ({ motm: { matches, lineup, motm } }) => ({
 });
 
 const mapDispatchToProps = dispatch => ({
-	async initLineup(matchid) {
-		await dispatch(motmAction.fetchLineup(matchid));
-	},
-	async createMotm(value) {
-		await dispatch(motmAction.createMotm(value));
-		dispatch(motmAction.fetchMotms());
-	},
-	async updateMotm(values) {
-		await dispatch(motmAction.updateMotm(values));
-		dispatch(motmAction.fetchMotms());
-	},
+  async initLineup(match_id) {
+    await dispatch(motmAction.getPlayers(match_id));
+  },
+  async createVoting(value) {
+    await dispatch(motmAction.createVoting(value));
+    dispatch(motmAction.getVotings());
+  },
+  async updateVoting(values) {
+    await dispatch(motmAction.updateVoting(values));
+    dispatch(motmAction.getVotings());
+  }
 });
 
 export default connect(mapStateToProps, mapDispatchToProps)(GameForm);

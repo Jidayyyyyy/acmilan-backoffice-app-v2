@@ -3,7 +3,7 @@ import { types } from '../types.js';
 import { config } from '../config.js';
 import { statusToError } from '../helper.js';
 
-const fetchMotms = () => {
+const getVotings = () => {
   return {
     type: types.motm_fetch,
     payload: fetch(config.motm_address, { method: 'GET', headers: {
@@ -21,7 +21,7 @@ const fetchMotms = () => {
   };
 }
 
-const fetchFixtures = () => {
+const getGames = () => {
   return {
     type: types.fixtures_fetch,
     payload: fetch(config.motm_address + 'fixtures', { method: 'GET', headers: {
@@ -38,7 +38,7 @@ const fetchFixtures = () => {
   };
 }
 
-const fetchLineup = (matchid) => {
+const getPlayers = (match_id) => {
   return {
     type: types.fixtures_players_fetch,
     payload: fetch(`${config.motm_address}fixtures/${matchid}/players`, { method: 'GET', headers: {
@@ -55,12 +55,12 @@ const fetchLineup = (matchid) => {
   };
 }
 
-const createMotm = (data) => {
+const createVoting = (data) => {
   const body = {
     start_date: moment(data.start_date).format(),
     end_date: moment(data.end_date).format(),
     matchid: data.matchid,
-    players: data.players,
+    players: data.players
   };
 
   return {
@@ -81,13 +81,13 @@ const createMotm = (data) => {
   };
 }
 
-const updateMotm = (data) => {
+const updateVoting = (data) => {
   console.log(data);
   const body = {
     start_date: moment.utc(data.start_date).format(),
     end_date: moment.utc(data.end_date).format(),
     matchid: data.matchid,
-    players: data.players,
+    players: data.players
   };
 
   return {
@@ -109,7 +109,7 @@ const updateMotm = (data) => {
   };
 }
 
-const deleteMotm = (id) => {
+const deleteVoting = (id) => {
   return {
     type: types.motm_delete,
     payload: fetch(config.motm_address + id, { method: 'DELETE', headers: {
@@ -142,12 +142,12 @@ const resetMotm = () => {
 }
 
 export const action = {
-  fetchMotms,
-  fetchFixtures,
-  fetchLineup,
-  createMotm,
-  updateMotm,
-  deleteMotm,
+  getVotings,
+  getGames,
+  getPlayers,
+  createVoting,
+  updateVoting,
+  deleteVoting,
   setMotm,
-  resetMotm,
+  resetMotm
 };
