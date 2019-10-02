@@ -40,7 +40,7 @@ export const fixturesFormatter = matches => (
 
 export const lineupFormatter = lineup => (
   lineup.map(player => ({
-    id: player.providerid,
+    id: player.provider_id,
     name: player.known_name ? player.known_name : player.firstname + ' ' + player.lastname,
   }))
 )

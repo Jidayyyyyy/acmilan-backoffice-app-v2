@@ -6,7 +6,7 @@ import { statusToError } from '../helper.js';
 const getVotings = () => {
   return {
     type: types.motm_fetch,
-    payload: fetch(config.motm_address, { method: 'GET', headers: {
+    payload: fetch(`${config.motm_address}${config.motm_address.endsWith('/')?'':'/'}votings`, { method: 'GET', headers: {
       'Token': config.motm_token
     }}).then(res => {
       if (res.status !== 200) {
@@ -24,7 +24,7 @@ const getVotings = () => {
 const getGames = () => {
   return {
     type: types.fixtures_fetch,
-    payload: fetch(config.motm_address + 'fixtures', { method: 'GET', headers: {
+    payload: fetch(`${config.motm_address}${config.motm_address.endsWith('/')?'':'/'}games`, { method: 'GET', headers: {
       'Token': config.motm_token
     }}).then(res => {
       if (res.status !== 200) {
@@ -41,7 +41,7 @@ const getGames = () => {
 const getPlayers = (match_id) => {
   return {
     type: types.fixtures_players_fetch,
-    payload: fetch(`${config.motm_address}fixtures/${matchid}/players`, { method: 'GET', headers: {
+    payload: fetch(`${config.motm_address}${config.motm_address.endsWith('/')?'':'/'}games/${match_id}/players`, { method: 'GET', headers: {
       'Token': config.motm_token
     }}).then(res => {
       if (res.status !== 200) {
@@ -59,13 +59,13 @@ const createVoting = (data) => {
   const body = {
     start_date: moment(data.start_date).format(),
     end_date: moment(data.end_date).format(),
-    matchid: data.matchid,
+    match_id: data.match_id,
     players: data.players
   };
 
   return {
     type: types.motm_create,
-    payload: fetch(config.motm_address, { method: 'POST', body: JSON.stringify(body), headers: {
+    payload: fetch(`${config.motm_address}${config.motm_address.endsWith('/')?'':'/'}votings`, { method: 'POST', body: JSON.stringify(body), headers: {
       'Content-type': 'application/json',
       'Token': config.motm_token
     }}).then(res => {
@@ -86,13 +86,13 @@ const updateVoting = (data) => {
   const body = {
     start_date: moment.utc(data.start_date).format(),
     end_date: moment.utc(data.end_date).format(),
-    matchid: data.matchid,
+    match_id: data.match_id,
     players: data.players
   };
 
   return {
     type: types.motm_update,
-    payload: fetch(config.motm_address + data.id, { method: 'PUT', body: JSON.stringify(body), headers: {
+    payload: fetch(`${config.motm_address}${config.motm_address.endsWith('/')?'':'/'}votings/${data.id}`, { method: 'PUT', body: JSON.stringify(body), headers: {
       'Content-type': 'application/json',
       'Token': config.motm_token
     }}).then(res => {
@@ -112,7 +112,7 @@ const updateVoting = (data) => {
 const deleteVoting = (id) => {
   return {
     type: types.motm_delete,
-    payload: fetch(config.motm_address + id, { method: 'DELETE', headers: {
+    payload: fetch(`${config.motm_address}${config.motm_address.endsWith('/')?'':'/'}votings/${id}`, { method: 'DELETE', headers: {
       'Token': config.motm_token
     }}).then(res => {
       if (res.status !== 200) {

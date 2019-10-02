@@ -359,7 +359,7 @@ class Formular extends Component {
       case "results-info":
         const { players } = this.props.element;
 
-        return players && players.map(player => (<div styleName="player-bar" key={player.providerid}>
+        return players && players.map(player => (<div styleName="player-bar" key={player.provider_id}>
             <p><span styleName="player-name">{player.name}</span> <span styleName="bar-data">{Math.floor(parseFloat(player.percentage))}% - {player.votes.toLocaleString("de-DE")} votes</span></p>
             <progress styleName="progress-bar" value={Math.floor(parseFloat(player.percentage))} max="100"></progress>
           </div>))

@@ -17,14 +17,14 @@ let GameForm = props => {
   return (
     <form styleName="game-form" onSubmit={handleSubmit}>
       <div styleName="select-match">
-        <Field name="matchid" component={Selection} options={matches} onChange={(e, value) => initLineup(value)} label="Match:" required/>
+        <Field name="match_id" component={Selection} options={matches} onChange={(e, value) => initLineup(value)} label="Match:" required/>
       </div>
       <div styleName="dates">
         <div>
-          <Field name="startDate" component={DatePicker} label="Start:" required/>
+          <Field name="start_date" component={DatePicker} label="Start:" required/>
         </div>
         <div>
-          <Field name="endDate" component={DatePicker} label="End:" required/>
+          <Field name="end_date" component={DatePicker} label="End:" required/>
         </div>
       </div>
       <div styleName="players">
@@ -54,25 +54,25 @@ const mapStateToProps = ({ motm: { matches, lineup, motm } }) => ({
   matches,
   lineup,
   initialValues: {
-    matchid: motm && motm.matchid,
-    startDate: motm && motm.start_date,
-    endDate: motm && motm.end_date,
-    players: motm && motm.players.map(player => player.providerid),
+    match_id: motm && motm.match_id,
+    start_date: motm && motm.start_date,
+    end_date: motm && motm.end_date,
+    players: motm && motm.players.map(player => player.provider_id),
   }
 });
 
 const mapDispatchToProps = dispatch => ({
-  async initLineup(match_id) {
-    await dispatch(motmAction.getPlayers(match_id));
-  },
-  async createVoting(value) {
-    await dispatch(motmAction.createVoting(value));
-    dispatch(motmAction.getVotings());
-  },
-  async updateVoting(values) {
-    await dispatch(motmAction.updateVoting(values));
-    dispatch(motmAction.getVotings());
-  }
+	async initLineup(match_id) {
+		await dispatch(motmAction.getPlayers(match_id));
+	},
+	async createVoting(value) {
+		await dispatch(motmAction.createVoting(value));
+		dispatch(motmAction.getVotings());
+	},
+	async updateVoting(values) {
+		await dispatch(motmAction.updateVoting(values));
+		dispatch(motmAction.getVotings());
+	}
 });
 
 export default connect(mapStateToProps, mapDispatchToProps)(GameForm);

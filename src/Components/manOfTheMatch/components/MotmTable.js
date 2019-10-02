@@ -48,7 +48,7 @@ class MotmTable extends Component {
           Cell: row => (
               <div className="names">
               {row.original.players.length ? row.original.players.map(player => (
-                  <span key={player.providerid}>{player.name}</span>
+                  <span key={player.provider_id}>{player.name}</span>
               )) : ''}
               </div>
           )
