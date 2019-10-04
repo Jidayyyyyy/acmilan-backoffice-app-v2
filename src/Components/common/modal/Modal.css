@@ -27,6 +27,7 @@
 
 .modal-header {
   display: flex;
+  padding: 1em;
   justify-content: space-between;
   align-items: center;
   text-align: center;
@@ -35,7 +36,6 @@
   font-weight: bold;
   background-color: var(--redPrimary);
   color: var(--white);
-  min-height: 85px;
   font-family: 'PT Serif', serif;
 }
 

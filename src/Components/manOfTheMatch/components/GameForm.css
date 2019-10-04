@@ -2,10 +2,13 @@ form {
   display: flex;
   flex-direction: column;
   align-items: center;
-  max-height: 510px;
-  padding: 30px;
+  padding: 0.7em 1em;
   overflow-x: hidden;
   overflow-y: auto;
+}
+
+form input {
+  width: auto;
 }
 
 label {
@@ -45,8 +48,7 @@ label {
 
 .game-form .select-match, .dates, .players, .buttons {
   width: 65%;
-  margin: 0 20px;
-  margin-bottom: 30px;
+  margin: 0 1em 0.7em 1em;
 }
 
 .dates, .buttons {
