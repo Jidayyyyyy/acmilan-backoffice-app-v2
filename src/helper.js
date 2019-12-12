@@ -35,7 +35,8 @@ export const fixturesFormatter = matches => (
   matches.map(match => ({
     id: match.id,
     name: match.home_team + ' - ' + match.away_team,
-  }))
+    date: match.date,
+  })).sort((matchA, matchB) => new Date(matchA.date).valueOf() - new Date(matchB.date).valueOf())
 )
 
 export const lineupFormatter = lineup => (
