@@ -1,7 +1,7 @@
 import React from "react";
 import "./globals.css";
 
-import { Toaster } from "@/components/ui/toaster";
+import { Toaster } from "@/Components/ui/toaster";
 import { Providers } from "@/ui/providers/Providers";
 
 export const metadata = {
@@ -19,4 +19,3 @@ export default function RootLayout({ children }) {
     </html>
   );
 }
-

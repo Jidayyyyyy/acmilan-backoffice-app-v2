@@ -6,14 +6,16 @@ import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 import { navItems } from "@/ui/navigation/navItems";
-import { Separator } from "@/components/ui/separator";
+import { Separator } from "@/Components/ui/separator";
 
 export function AppSidebar() {
   const pathname = usePathname();
 
   return (
     <aside className="hidden md:flex md:w-64 md:flex-col md:border-r bg-background">
-      <div className="h-14 px-4 flex items-center font-semibold">Backoffice</div>
+      <div className="h-14 px-4 flex items-center font-semibold">
+        Backoffice
+      </div>
       <Separator />
       <nav className="flex-1 p-2">
         <ul className="grid gap-1">
@@ -41,4 +43,3 @@ export function AppSidebar() {
     </aside>
   );
 }
-

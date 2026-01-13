@@ -3,9 +3,9 @@
 import React from "react";
 import { motmsFormatter } from "@/helper";
 import { fetchMotmVotings } from "@/infrastructure/api/motmApi";
-import { toast } from "@/components/ui/use-toast";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { toast } from "@/Components/ui/use-toast";
+import { Button } from "@/Components/ui/button";
+import { Card, CardContent } from "@/Components/ui/card";
 import { PageHeader } from "@/ui/components/PageHeader";
 import {
   Table,
@@ -14,7 +14,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
+} from "@/Components/ui/table";
 
 export default function MotmPage() {
   const [items, setItems] = React.useState([]);
@@ -30,7 +30,8 @@ export default function MotmPage() {
       toast({
         variant: "destructive",
         title: "Failed to load MOTM votings",
-        description: error instanceof Error ? error.message : "Something went wrong.",
+        description:
+          error instanceof Error ? error.message : "Something went wrong.",
       });
     } finally {
       setIsLoading(false);
@@ -68,15 +69,22 @@ export default function MotmPage() {
               {items.length > 0 ? (
                 items.map((row) => (
                   <TableRow key={row.id || row.match_id}>
-                    <TableCell className="font-medium">{row.matchName}</TableCell>
+                    <TableCell className="font-medium">
+                      {row.matchName}
+                    </TableCell>
                     <TableCell>{row.start_date}</TableCell>
                     <TableCell>{row.end_date}</TableCell>
-                    <TableCell className="text-right">{row.total_votes}</TableCell>
+                    <TableCell className="text-right">
+                      {row.total_votes}
+                    </TableCell>
                   </TableRow>
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={4} className="text-center text-muted-foreground">
+                  <TableCell
+                    colSpan={4}
+                    className="text-center text-muted-foreground"
+                  >
                     {isLoading ? "Loading..." : "No games available"}
                   </TableCell>
                 </TableRow>
@@ -88,4 +96,3 @@ export default function MotmPage() {
     </div>
   );
 }
-

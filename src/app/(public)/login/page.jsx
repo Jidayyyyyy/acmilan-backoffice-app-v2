@@ -7,11 +7,17 @@ import { useRouter } from "next/navigation";
 import { login as loginUseCase } from "@/application/auth/login";
 import { setAuthToken } from "@/infrastructure/storage/tokenStorage";
 import { setToken } from "@/ui/store/authReducer";
-import { toast } from "@/components/ui/use-toast";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { toast } from "@/Components/ui/use-toast";
+import { Button } from "@/Components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/Components/ui/card";
+import { Input } from "@/Components/ui/input";
+import { Label } from "@/Components/ui/label";
 
 export default function LoginPage() {
   const dispatch = useDispatch();
@@ -26,7 +32,8 @@ export default function LoginPage() {
     if (isAuthenticated) router.replace("/motm");
   }, [isAuthenticated, router]);
 
-  const canSubmit = username.trim().length > 0 && password.trim().length > 0 && !isSubmitting;
+  const canSubmit =
+    username.trim().length > 0 && password.trim().length > 0 && !isSubmitting;
 
   async function onSubmit(e) {
     e.preventDefault();
@@ -42,7 +49,8 @@ export default function LoginPage() {
       toast({
         variant: "destructive",
         title: "Login failed",
-        description: error instanceof Error ? error.message : "Something went wrong.",
+        description:
+          error instanceof Error ? error.message : "Something went wrong.",
       });
     } finally {
       setIsSubmitting(false);
@@ -86,4 +94,3 @@ export default function LoginPage() {
     </div>
   );
 }
-
