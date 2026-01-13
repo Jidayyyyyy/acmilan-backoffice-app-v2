@@ -1,10 +1,10 @@
 "use client";
 
 import React from "react";
-import { useDispatch } from "react-redux";
+import Link from "next/link";
 
-import { clearAuthToken } from "@/infrastructure/storage/tokenStorage";
-import { clearToken } from "@/ui/store/authReducer";
+import { AcmLogo } from "@/ui/branding/AcmLogo";
+import { useLogout } from "@/ui/auth/useLogout";
 import { Button } from "@/Components/ui/button";
 import {
   DropdownMenu,
@@ -14,19 +14,28 @@ import {
 } from "@/Components/ui/dropdown-menu";
 
 export function AppHeader() {
-  const dispatch = useDispatch();
-
-  function onLogout() {
-    clearAuthToken();
-    dispatch(clearToken());
-  }
+  const onLogout = useLogout();
 
   return (
-    <header className="h-14 border-b bg-background flex items-center justify-between px-4">
-      <div className="font-semibold">AC Milan Management Console</div>
+    <header className="h-14 border-b border-white/10 bg-black text-white flex items-center justify-between px-4">
+      <Link href="/motm" className="flex items-center gap-3 min-w-0">
+        <span className="bg-white rounded-full p-1 flex items-center justify-center shrink-0">
+          <AcmLogo
+            width={28}
+            height={28}
+            aria-hidden="true"
+            focusable="false"
+          />
+        </span>
+        <span className="font-semibold truncate">AC Milan Management Console</span>
+      </Link>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="sm">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-white hover:text-white hover:bg-white/10"
+          >
             Account
           </Button>
         </DropdownMenuTrigger>

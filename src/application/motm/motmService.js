@@ -8,17 +8,32 @@ import {
 
 export async function loadMotmVotings() {
   const data = await fetchMotmVotings();
-  return Array.isArray(data) ? motmsFormatter(data) : [];
+  if (!Array.isArray(data)) {
+    throw new Error(
+      "Unexpected MOTM response. Check NEXT_PUBLIC_ACMILAN_IP / NEXT_PUBLIC_MOTM_ADDRESS and NEXT_PUBLIC_MOTM_TOKEN."
+    );
+  }
+  return motmsFormatter(data);
 }
 
 export async function loadMotmMatches() {
   const data = await fetchMotmGames();
-  return Array.isArray(data) ? fixturesFormatter(data) : [];
+  if (!Array.isArray(data)) {
+    throw new Error(
+      "Unexpected MOTM matches response. Check NEXT_PUBLIC_ACMILAN_IP / NEXT_PUBLIC_MOTM_ADDRESS and NEXT_PUBLIC_MOTM_TOKEN."
+    );
+  }
+  return fixturesFormatter(data);
 }
 
 export async function loadMotmLineup(matchId) {
   const data = await fetchMotmPlayers(matchId);
-  return Array.isArray(data) ? lineupFormatter(data) : [];
+  if (!Array.isArray(data)) {
+    throw new Error(
+      "Unexpected MOTM players response. Check NEXT_PUBLIC_ACMILAN_IP / NEXT_PUBLIC_MOTM_ADDRESS and NEXT_PUBLIC_MOTM_TOKEN."
+    );
+  }
+  return lineupFormatter(data);
 }
 
 export async function createMotmGame({ matchId, startDate, endDate, players }) {
