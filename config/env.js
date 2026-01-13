@@ -32,7 +32,17 @@ var dotenvFiles = [
 // https://github.com/motdotla/dotenv-expand
 dotenvFiles.forEach(dotenvFile => {
   if (fs.existsSync(dotenvFile)) {
-    require('dotenv-expand')(
+    const dotenvExpand = require('dotenv-expand');
+    const expand =
+      typeof dotenvExpand === 'function' ? dotenvExpand : dotenvExpand.expand;
+
+    if (typeof expand !== 'function') {
+      throw new TypeError(
+        'dotenv-expand did not export an "expand" function as expected.'
+      );
+    }
+
+    expand(
       require('dotenv').config({
         path: dotenvFile,
       })
