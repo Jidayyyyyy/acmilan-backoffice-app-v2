@@ -10,13 +10,7 @@ import Header from "../header/Header";
 import Menu from "../menu/Menu";
 
 import Login from "../login/Login";
-import Fotofan from "../fotofan/Fotofan";
 import ManOfTheMatch from "../manOfTheMatch/ManOfTheMatch";
-import MapPOIs from "../map_pois/MapPOIs";
-import CustomerFeedback from "../customer_feedback/CustomerFeedback";
-import TriviaQuizz from "../trivia_quizz/TriviaQuizz";
-import Parkings from "../parkings/Parkings";
-import InformationOffers from "../informationOffers/InformationOffers";
 import NoMatch from "../no_match/NoMatch";
 
 import styles from "./Layout.css";
@@ -40,40 +34,13 @@ class Layout extends Component {
                       path="/motm"
                       render={({ match }) => <ManOfTheMatch match={match} />}
                     />
-                    {/* <Route
-                      exact
-                      path="/fotofan"
-                      render={({ match }) => <Fotofan match={match} />}
-                    /> */}
-                    {/* <Route exact path="/info-and-offers" render={({ match }) => (
-                      <InformationOffers match={match} />
-                    )} />
-                    <Route exact path="/parking-management" render={({ match }) => (
-                      <Parkings match={match} />
-                    )} />
-                    <Route exact path="/customer-feedback" render={({ match }) => (
-                      <CustomerFeedback match={match} />
-                    )} />
-                    <Route exact path="/map-pois" render={({ match }) => (
-                      <MapPOIs match={match} />
-                    )} />
-                    <Route path="/trivia-quizz" render={({ match }) => (
-                      <TriviaQuizz match={match} />
-                    )} />
-                    */}
+
                     <Route render={({ match }) => <NoMatch match={match} />} />
                   </Switch>
                 ) : (
                   <Switch>
                     <Redirect exact from="/" to="/login" />
                     <Redirect from="/motm" to="/login" />
-                    {/* <Redirect from="/fotofan" to="/login" /> */}
-                    {/* <Redirect from="/info-and-offers" to="/login" />
-                    <Redirect from="/parking-management" to="/login" />
-                    <Redirect from="/customer-feedback" to="/login" />
-                    <Redirect from="/map-pois" to="/login" />
-                    <Redirect from="/trivia-quizz" to="/login" />
-                    */}
                     <Route
                       exact
                       path="/login"
