@@ -1,62 +1,48 @@
-const NODE_ENV = process.env.NODE_ENV;
-
-let acmilan_IP = '';
-let acmilan_address = '';
-let fotofan_address = '';
-let motm_address= '';
-let trivia_address = '';
-let fan_assist_address = '';
-let polling_address = '';
-let fotofan_token = '';
-let motm_token = '';
-let trivia_token = '';
-let fan_assist_token = '';
-let app_id = '';
-let api_key = '';
-
-if (NODE_ENV === 'development') {
-  acmilan_IP = 'https://acmilan-api-integ.netcosports.com/';
-  acmilan_address = acmilan_IP + 'api/acmilan/';
-  fotofan_address = acmilan_IP + 'api/fotofan/';
-  motm_address =  acmilan_IP +'api/motm/';
-  trivia_address = '';
-  fan_assist_address = '';
-  polling_address = '';
-  fotofan_token = '123';
-  motm_token = '58b2e429f19c592942a36072c44bdfab';
-  trivia_token = '';
-  fan_assist_token = '';
-  app_id = '';
-  api_key = '';
-} else if (NODE_ENV === 'integration') {
-  acmilan_IP = 'https://acmilan-api-integ.netcosports.com/';
-  acmilan_address = acmilan_IP + 'api/acmilan/';
-  fotofan_address = acmilan_IP + 'api/fotofan/';
-  motm_address = acmilan_IP + 'api/motm/';
-  trivia_address = '';
-  fan_assist_address = '';
-  polling_address = '';
-  fotofan_token = '76Mn8UXXy362b6uJ3jiJm5u4JV7swuQD';
-  motm_token = '58b2e429f19c592942a36072c44bdfab';
-  trivia_token = '';
-  fan_assist_token = '';
-  app_id = '';
-  api_key = '';
-} else if (NODE_ENV === 'production') {
-  acmilan_IP = 'https://acmilan-api-prod.netcosports.com/';
-  acmilan_address = acmilan_IP + 'api/acmilan/';
-  fotofan_address = acmilan_IP + 'api/fotofan/';
-  motm_address = acmilan_IP + 'api/motm/';
-  trivia_address = '';
-  fan_assist_address = '';
-  polling_address = '';
-  fotofan_token = '8Q4z3fP75gzi84QiCPjz22FCxRkW9A8b';
-  motm_token = '4e811ce7fb87cb310dd28267002ffab2';
-  trivia_token = '';
-  fan_assist_token = '';
-  app_id = '';
-  api_key = '';
+function ensureTrailingSlash(url) {
+  if (!url) return "";
+  return url.endsWith("/") ? url : `${url}/`;
 }
+
+function toAbsoluteBaseUrl(value) {
+  if (!value) return "";
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+    return trimmed;
+  }
+  return `https://${trimmed}`;
+}
+
+const envAcmilanIp = toAbsoluteBaseUrl(process.env.NEXT_PUBLIC_ACMILAN_IP);
+const acmilan_IP = ensureTrailingSlash(envAcmilanIp);
+
+// Derive service base URLs from ACMILAN_IP unless explicitly overridden.
+const acmilan_address =
+  ensureTrailingSlash(process.env.NEXT_PUBLIC_ACMILAN_ADDRESS) ||
+  (acmilan_IP ? `${acmilan_IP}api/acmilan/` : "");
+
+const motm_address =
+  ensureTrailingSlash(process.env.NEXT_PUBLIC_MOTM_ADDRESS) ||
+  (acmilan_IP ? `${acmilan_IP}api/motm/` : "");
+
+// Optional legacy modules kept for compatibility (not currently used).
+const fotofan_address =
+  ensureTrailingSlash(process.env.NEXT_PUBLIC_FOTOFAN_ADDRESS) ||
+  (acmilan_IP ? `${acmilan_IP}api/fotofan/` : "");
+
+const trivia_address = ensureTrailingSlash(process.env.NEXT_PUBLIC_TRIVIA_ADDRESS);
+const fan_assist_address = ensureTrailingSlash(
+  process.env.NEXT_PUBLIC_FAN_ASSIST_ADDRESS
+);
+const polling_address = ensureTrailingSlash(process.env.NEXT_PUBLIC_POLLING_ADDRESS);
+
+const motm_token = process.env.NEXT_PUBLIC_MOTM_TOKEN || "";
+const fotofan_token = process.env.NEXT_PUBLIC_FOTOFAN_TOKEN || "";
+const trivia_token = process.env.NEXT_PUBLIC_TRIVIA_TOKEN || "";
+const fan_assist_token = process.env.NEXT_PUBLIC_FAN_ASSIST_TOKEN || "";
+
+const app_id = process.env.NEXT_PUBLIC_ONE_SIGNAL_APP_ID || "";
+const api_key = process.env.NEXT_PUBLIC_ONE_SIGNAL_API_KEY || "";
 
 export const config = {
   acmilan_address,
