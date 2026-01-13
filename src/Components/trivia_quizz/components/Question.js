@@ -98,7 +98,7 @@ class Question extends Component {
           })}>
           <Field name={`${this.props.type}Question_${this.props.number}`} component="input" type="text" placeholder="Question Title *" />
           <label styleName="answers-label">Answers</label>
-          <span>Don't forget to select the correct answer</span>
+          <span>Don&apos;t forget to select the correct answer</span>
           <div>
             {this.state.answers}
           </div>

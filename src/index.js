@@ -1,5 +1,5 @@
 import React from 'react';
-import ReactDOM from 'react-dom';
+import { createRoot } from 'react-dom/client';
 
 import 'react-datetime/css/react-datetime.css';
 import './styles/index.css';
@@ -28,11 +28,13 @@ store.subscribe(throttle(() => {
   });
 }, 1000));
 
-ReactDOM.render(
+const container = document.getElementById('root');
+const root = createRoot(container);
+root.render(
   <Provider store={store}>
     <Router history={history}>
       <App />
     </Router>
   </Provider>
-, document.getElementById('root'));
+);
 registerServiceWorker();

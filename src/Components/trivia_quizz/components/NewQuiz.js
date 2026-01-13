@@ -79,8 +79,8 @@ class NewQuiz extends Component {
           <div styleName="form-content">
             <div styleName="form-content-title">General</div>
             <div styleName="form-content-fields">
-              <label htmlFor="quizName">Quiz's Name</label>
-              <Field name="quizName" component="input" type="text" placeholder="Quiz's Name *" />
+              <label htmlFor="quizName">Quiz&apos;s Name</label>
+              <Field name="quizName" component="input" type="text" placeholder="Quiz&apos;s Name *" />
               <label htmlFor="BackgroundQuiz">Background</label>
               <Field styleName="field-url" name="BackgroundQuiz" component="input" type="text" placeholder="Url" />
             </div>

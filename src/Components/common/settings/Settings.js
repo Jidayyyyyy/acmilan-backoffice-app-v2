@@ -160,7 +160,7 @@ class Settings extends Component {
       return (
         <div styleName="container-hours">
           <div styleName="settings-title">
-            Select today's opening hours for the Live Support feature
+            Select today&apos;s opening hours for the Live Support feature
           </div>
           <div styleName="settings-info-hours">
             From
