@@ -14,3 +14,29 @@ export async function fetchMotmVotings() {
   return fetchJson(motmUrl("votings"), { method: "GET", headers: motmHeaders() });
 }
 
+export async function fetchMotmGames() {
+  return fetchJson(motmUrl("games"), { method: "GET", headers: motmHeaders() });
+}
+
+export async function fetchMotmPlayers(matchId) {
+  return fetchJson(motmUrl(`games/${matchId}/players`), {
+    method: "GET",
+    headers: motmHeaders(),
+  });
+}
+
+export async function createMotmVoting({ matchId, startDateIso, endDateIso, players }) {
+  const body = {
+    start_date: startDateIso,
+    end_date: endDateIso,
+    match_id: matchId,
+    players,
+  };
+
+  await fetchJson(motmUrl("votings"), {
+    method: "POST",
+    headers: { ...motmHeaders(), "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
