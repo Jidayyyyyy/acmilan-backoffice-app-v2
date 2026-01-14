@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { toast } from "@/Components/ui/use-toast";
 import { Button } from "@/Components/ui/button";
 import { Card, CardContent } from "@/Components/ui/card";
 import { Input } from "@/Components/ui/input";
@@ -23,123 +22,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/Components/ui/table";
-import {
-  createMotmGame,
-  loadMotmLineup,
-  loadMotmMatches,
-  loadMotmVotings,
-} from "@/application/motm/motmService";
+import { useMotmPageController } from "@/ui/motm/useMotmPageController";
 
 export default function MotmPage() {
-  const [items, setItems] = React.useState([]);
-  const [isLoading, setIsLoading] = React.useState(false);
-
-  const [isCreateOpen, setIsCreateOpen] = React.useState(false);
-  const [matches, setMatches] = React.useState([]);
-  const [lineup, setLineup] = React.useState([]);
-  const [matchId, setMatchId] = React.useState("");
-  const [startDate, setStartDate] = React.useState("");
-  const [endDate, setEndDate] = React.useState("");
-  const [selectedPlayers, setSelectedPlayers] = React.useState([]);
-  const [isSubmitting, setIsSubmitting] = React.useState(false);
-
-  async function load() {
-    setIsLoading(true);
-    try {
-      setItems(await loadMotmVotings());
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Failed to load MOTM votings",
-        description:
-          error instanceof Error ? error.message : "Something went wrong.",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  }
-
-  React.useEffect(() => {
-    load();
-  }, []);
-
-  async function openCreate() {
-    setIsCreateOpen(true);
-    try {
-      if (matches.length === 0) {
-        setMatches(await loadMotmMatches());
-      }
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Failed to load matches",
-        description: error instanceof Error ? error.message : "Something went wrong.",
-      });
-    }
-  }
-
-  async function onSelectMatch(nextMatchId) {
-    setMatchId(nextMatchId);
-    setSelectedPlayers([]);
-    if (!nextMatchId) {
-      setLineup([]);
-      return;
-    }
-
-    try {
-      setLineup(await loadMotmLineup(nextMatchId));
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Failed to load players",
-        description: error instanceof Error ? error.message : "Something went wrong.",
-      });
-    }
-  }
-
-  function togglePlayer(playerId) {
-    setSelectedPlayers((prev) => {
-      const exists = prev.includes(playerId);
-      if (exists) return prev.filter((id) => id !== playerId);
-      if (prev.length >= 4) return prev;
-      return [...prev, playerId];
-    });
-  }
-
-  function resetCreateForm() {
-    setMatchId("");
-    setStartDate("");
-    setEndDate("");
-    setSelectedPlayers([]);
-    setLineup([]);
-  }
-
-  async function submitCreate(e) {
-    e.preventDefault();
-    if (isSubmitting) return;
-
-    setIsSubmitting(true);
-    try {
-      await createMotmGame({
-        matchId,
-        startDate,
-        endDate,
-        players: selectedPlayers,
-      });
-      toast({ title: "Game created", description: "Voting has been published." });
-      setIsCreateOpen(false);
-      resetCreateForm();
-      await load();
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Failed to create game",
-        description: error instanceof Error ? error.message : "Something went wrong.",
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
+  const controller = useMotmPageController();
 
   return (
     <div className="space-y-6">
@@ -148,9 +34,13 @@ export default function MotmPage() {
         description="Manage votings and view results."
         actions={
           <>
-            <Button onClick={openCreate}>Create game</Button>
-            <Button variant="outline" onClick={load} disabled={isLoading}>
-              {isLoading ? "Refreshing..." : "Refresh"}
+            <Button onClick={controller.create.open}>Create game</Button>
+            <Button
+              variant="outline"
+              onClick={controller.refresh}
+              disabled={controller.isLoading}
+            >
+              {controller.isLoading ? "Refreshing..." : "Refresh"}
             </Button>
           </>
         }
@@ -165,11 +55,12 @@ export default function MotmPage() {
                 <TableHead>Start</TableHead>
                 <TableHead>End</TableHead>
                 <TableHead className="text-right">Votes</TableHead>
+                <TableHead className="text-right">Options</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {items.length > 0 ? (
-                items.map((row) => (
+              {controller.items.length > 0 ? (
+                controller.items.map((row) => (
                   <TableRow key={row.id || row.match_id}>
                     <TableCell className="font-medium">
                       {row.matchName}
@@ -179,15 +70,40 @@ export default function MotmPage() {
                     <TableCell className="text-right">
                       {row.total_votes}
                     </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex justify-end gap-2">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => controller.edit.open(row)}
+                        >
+                          Edit
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => controller.results.open(row)}
+                        >
+                          Results
+                        </Button>
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => controller.remove.open(row)}
+                        >
+                          Delete
+                        </Button>
+                      </div>
+                    </TableCell>
                   </TableRow>
                 ))
               ) : (
                 <TableRow>
                   <TableCell
-                    colSpan={4}
+                    colSpan={5}
                     className="text-center text-muted-foreground"
                   >
-                    {isLoading ? "Loading..." : "No games available"}
+                    {controller.isLoading ? "Loading..." : "No games available"}
                   </TableCell>
                 </TableRow>
               )}
@@ -197,11 +113,8 @@ export default function MotmPage() {
       </Card>
 
       <Dialog
-        open={isCreateOpen}
-        onOpenChange={(open) => {
-          setIsCreateOpen(open);
-          if (!open) resetCreateForm();
-        }}
+        open={controller.create.isOpen}
+        onOpenChange={controller.create.setIsOpen}
       >
         <DialogContent>
           <DialogHeader>
@@ -209,17 +122,17 @@ export default function MotmPage() {
             <DialogDescription>Publish a new MOTM voting.</DialogDescription>
           </DialogHeader>
 
-          <form className="grid gap-4" onSubmit={submitCreate}>
+          <form className="grid gap-4" onSubmit={controller.create.submit}>
             <div className="grid gap-2">
               <Label htmlFor="match">Match</Label>
               <select
                 id="match"
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
-                value={matchId}
-                onChange={(e) => onSelectMatch(e.target.value)}
+                value={controller.create.matchId}
+                onChange={(e) => controller.create.onSelectMatch(e.target.value)}
               >
                 <option value="">Select a match</option>
-                {matches.map((m) => (
+                {controller.matches.map((m) => (
                   <option key={m.id} value={String(m.id)}>
                     {m.name}
                   </option>
@@ -232,8 +145,8 @@ export default function MotmPage() {
               <Input
                 id="start"
                 type="datetime-local"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
+                value={controller.create.startDate}
+                onChange={(e) => controller.create.setStartDate(e.target.value)}
               />
             </div>
 
@@ -242,8 +155,8 @@ export default function MotmPage() {
               <Input
                 id="end"
                 type="datetime-local"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
+                value={controller.create.endDate}
+                onChange={(e) => controller.create.setEndDate(e.target.value)}
               />
             </div>
 
@@ -251,16 +164,19 @@ export default function MotmPage() {
               <div className="flex items-center justify-between">
                 <Label>Players (max 4)</Label>
                 <span className="text-xs text-muted-foreground">
-                  {selectedPlayers.length}/4
+                  {controller.create.selectedPlayers.length}/4
                 </span>
               </div>
               <div className="max-h-56 overflow-auto rounded-md border p-2">
-                {lineup.length > 0 ? (
+                {controller.create.lineup.length > 0 ? (
                   <div className="grid gap-2">
-                    {lineup.map((p) => {
-                      const checked = selectedPlayers.includes(String(p.id));
+                    {controller.create.lineup.map((p) => {
+                      const checked = controller.create.selectedPlayers.includes(
+                        String(p.id)
+                      );
                       const disabled =
-                        !checked && selectedPlayers.length >= 4;
+                        !checked && controller.create.selectedPlayers.length >= 4;
+
                       return (
                         <label
                           key={p.id}
@@ -270,7 +186,7 @@ export default function MotmPage() {
                             type="checkbox"
                             checked={checked}
                             disabled={disabled}
-                            onChange={() => togglePlayer(String(p.id))}
+                            onChange={() => controller.create.togglePlayer(String(p.id))}
                           />
                           <span className={disabled ? "text-muted-foreground" : ""}>
                             {p.name}
@@ -291,16 +207,202 @@ export default function MotmPage() {
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => setIsCreateOpen(false)}
-                disabled={isSubmitting}
+                onClick={() => controller.create.setIsOpen(false)}
+                disabled={controller.create.isSubmitting}
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "Publishing..." : "Publish"}
+              <Button type="submit" disabled={controller.create.isSubmitting}>
+                {controller.create.isSubmitting ? "Publishing..." : "Publish"}
               </Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={controller.edit.isOpen} onOpenChange={controller.edit.setIsOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit game</DialogTitle>
+            <DialogDescription>Update an existing MOTM voting.</DialogDescription>
+          </DialogHeader>
+
+          <form className="grid gap-4" onSubmit={controller.edit.submit}>
+            <div className="grid gap-2">
+              <Label htmlFor="edit-match">Match</Label>
+              <select
+                id="edit-match"
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                value={controller.edit.matchId}
+                onChange={(e) => controller.edit.onSelectMatch(e.target.value)}
+              >
+                <option value="">Select a match</option>
+                {controller.matches.map((m) => (
+                  <option key={m.id} value={String(m.id)}>
+                    {m.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="grid gap-2">
+              <Label htmlFor="edit-start">Start</Label>
+              <Input
+                id="edit-start"
+                type="datetime-local"
+                value={controller.edit.startDate}
+                onChange={(e) => controller.edit.setStartDate(e.target.value)}
+              />
+            </div>
+
+            <div className="grid gap-2">
+              <Label htmlFor="edit-end">End</Label>
+              <Input
+                id="edit-end"
+                type="datetime-local"
+                value={controller.edit.endDate}
+                onChange={(e) => controller.edit.setEndDate(e.target.value)}
+              />
+            </div>
+
+            <div className="grid gap-2">
+              <div className="flex items-center justify-between">
+                <Label>Players (max 4)</Label>
+                <span className="text-xs text-muted-foreground">
+                  {controller.edit.selectedPlayers.length}/4
+                </span>
+              </div>
+              <div className="max-h-56 overflow-auto rounded-md border p-2">
+                {controller.edit.lineup.length > 0 ? (
+                  <div className="grid gap-2">
+                    {controller.edit.lineup.map((p) => {
+                      const checked = controller.edit.selectedPlayers.includes(
+                        String(p.id)
+                      );
+                      const disabled =
+                        !checked && controller.edit.selectedPlayers.length >= 4;
+
+                      return (
+                        <label
+                          key={p.id}
+                          className="flex items-center gap-2 text-sm"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            disabled={disabled}
+                            onChange={() => controller.edit.togglePlayer(String(p.id))}
+                          />
+                          <span className={disabled ? "text-muted-foreground" : ""}>
+                            {p.name}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="text-sm text-muted-foreground">
+                    Select a match to load players.
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => controller.edit.setIsOpen(false)}
+                disabled={controller.edit.isSubmitting}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" disabled={controller.edit.isSubmitting}>
+                {controller.edit.isSubmitting ? "Saving..." : "Save"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={controller.results.isOpen}
+        onOpenChange={(open) => (open ? null : controller.results.close())}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{controller.results.target?.matchName || "Results"}</DialogTitle>
+            <DialogDescription>
+              {typeof controller.results.target?.total_votes === "number"
+                ? `${controller.results.target.total_votes} votes`
+                : ""}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="grid gap-3">
+            {(controller.results.target?.players || []).length > 0 ? (
+              (controller.results.target.players || []).map((player) => {
+                const pct = Math.floor(Number.parseFloat(player?.percentage));
+                const value = Number.isFinite(pct) ? pct : 0;
+                const votes =
+                  typeof player?.votes === "number" ? player.votes : undefined;
+
+                return (
+                  <div key={player.provider_id} className="grid gap-1">
+                    <div className="flex items-baseline justify-between gap-3 text-sm">
+                      <span className="font-medium">{player.name}</span>
+                      <span className="text-muted-foreground">
+                        {value}%{typeof votes === "number" ? ` - ${votes} votes` : ""}
+                      </span>
+                    </div>
+                    <progress className="w-full" value={value} max="100" />
+                  </div>
+                );
+              })
+            ) : (
+              <div className="text-sm text-muted-foreground">No results.</div>
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={controller.results.close}>
+              Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={controller.remove.isOpen} onOpenChange={controller.remove.close}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete game</DialogTitle>
+            <DialogDescription>
+              This will permanently delete{" "}
+              <span className="font-medium">
+                {controller.remove.target?.matchName || "this game"}
+              </span>
+              .
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={controller.remove.close}
+              disabled={controller.remove.isSubmitting}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={controller.remove.confirm}
+              disabled={controller.remove.isSubmitting}
+            >
+              {controller.remove.isSubmitting ? "Deleting..." : "Delete"}
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
