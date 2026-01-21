@@ -108,6 +108,33 @@ export default function MotmPage() {
           </TableBody>
         </Table>
       </div>
+      <div className="flex items-center justify-between text-sm text-muted-foreground">
+        <span>
+          Page {controller.votes.page} / {controller.votes.totalPages} •{" "}
+          {controller.votes.total} total
+        </span>
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => controller.loadVotings({ page: controller.votes.page - 1 })}
+            disabled={controller.isLoading || controller.votes.page <= 1}
+          >
+            Previous
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => controller.loadVotings({ page: controller.votes.page + 1 })}
+            disabled={
+              controller.isLoading ||
+              controller.votes.page >= controller.votes.totalPages
+            }
+          >
+            Next
+          </Button>
+        </div>
+      </div>
 
       <Dialog
         open={controller.create.isOpen}

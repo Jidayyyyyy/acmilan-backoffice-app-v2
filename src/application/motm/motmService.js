@@ -12,7 +12,7 @@ import {
 
 const MOTM_TEAM_ID = "691732c4cce07b03ad48ede4";
 const DEFAULT_VOTES_PAGE = 1;
-const DEFAULT_VOTES_LIMIT = 100;
+const DEFAULT_VOTES_LIMIT = 25;
 
 function resolveMatchesPayload(data) {
   if (Array.isArray(data)) return data;
@@ -64,18 +64,24 @@ function formatVotes(votes) {
   });
 }
 
-export async function loadMotmVotings() {
-  const data = await fetchVotes({
-    page: DEFAULT_VOTES_PAGE,
-    limit: DEFAULT_VOTES_LIMIT,
-  });
+export async function loadMotmVotings({
+  page = DEFAULT_VOTES_PAGE,
+  limit = DEFAULT_VOTES_LIMIT,
+} = {}) {
+  const data = await fetchVotes({ page, limit });
   const votes = resolveVotesPayload(data);
   if (!Array.isArray(votes)) {
     throw new Error(
       "Unexpected votes response. Check NEXT_PUBLIC_MOTM_VOTES_ADDRESS."
     );
   }
-  return formatVotes(votes);
+  return {
+    items: formatVotes(votes),
+    page: toNumber(data?.page) || page,
+    limit: toNumber(data?.limit) || limit,
+    total: toNumber(data?.total),
+    totalPages: toNumber(data?.totalPages) || 1,
+  };
 }
 
 export async function loadMotmMatches() {

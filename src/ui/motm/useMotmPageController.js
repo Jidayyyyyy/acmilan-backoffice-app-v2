@@ -39,6 +39,10 @@ function toggleSelectedPlayer(prev, playerId) {
 export function useMotmPageController() {
   const [items, setItems] = React.useState([]);
   const [isLoading, setIsLoading] = React.useState(false);
+  const [votesPage, setVotesPage] = React.useState(1);
+  const [votesLimit, setVotesLimit] = React.useState(25);
+  const [votesTotal, setVotesTotal] = React.useState(0);
+  const [votesTotalPages, setVotesTotalPages] = React.useState(1);
 
   const [matches, setMatches] = React.useState([]);
   const [isMatchesLoading, setIsMatchesLoading] = React.useState(false);
@@ -59,10 +63,20 @@ export function useMotmPageController() {
     }
   }, []);
 
-  const refresh = React.useCallback(async () => {
+  const loadVotings = React.useCallback(async ({ page, limit } = {}) => {
+    const nextPage = typeof page === "number" ? page : votesPage;
+    const nextLimit = typeof limit === "number" ? limit : votesLimit;
     setIsLoading(true);
     try {
-      setItems(await loadMotmVotings());
+      const response = await loadMotmVotings({
+        page: nextPage,
+        limit: nextLimit,
+      });
+      setItems(response.items);
+      setVotesPage(response.page);
+      setVotesLimit(response.limit);
+      setVotesTotal(response.total);
+      setVotesTotalPages(response.totalPages);
     } catch (error) {
       toast({
         variant: "destructive",
@@ -72,11 +86,15 @@ export function useMotmPageController() {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [votesLimit, votesPage]);
+
+  const refresh = React.useCallback(async () => {
+    await loadVotings();
+  }, [loadVotings]);
 
   React.useEffect(() => {
-    refresh();
-  }, [refresh]);
+    loadVotings();
+  }, [loadVotings]);
 
   React.useEffect(() => {
     loadMatches();
@@ -143,7 +161,7 @@ export function useMotmPageController() {
         toast({ title: "Game created", description: "Voting has been published." });
         setIsCreateOpen(false);
         resetCreateForm();
-        await refresh();
+        await loadVotings({ page: 1 });
       } catch (error) {
         toast({
           variant: "destructive",
@@ -160,7 +178,7 @@ export function useMotmPageController() {
       createSelectedPlayers,
       createStartDate,
       isCreating,
-      refresh,
+      loadVotings,
       resetCreateForm,
     ]
   );
@@ -259,7 +277,7 @@ export function useMotmPageController() {
         toast({ title: "Game updated" });
         setIsEditOpen(false);
         resetEditForm();
-        await refresh();
+        await loadVotings();
       } catch (error) {
         toast({
           variant: "destructive",
@@ -277,7 +295,7 @@ export function useMotmPageController() {
       editStartDate,
       editTarget,
       isUpdating,
-      refresh,
+      loadVotings,
       resetEditForm,
     ]
   );
@@ -329,7 +347,7 @@ export function useMotmPageController() {
       await deleteMotmGame(matchId);
       toast({ title: "Game deleted" });
       closeDelete();
-      await refresh();
+      await loadVotings();
     } catch (error) {
       toast({
         variant: "destructive",
@@ -339,15 +357,24 @@ export function useMotmPageController() {
     } finally {
       setIsDeleting(false);
     }
-  }, [closeDelete, deleteTarget, isDeleting, refresh]);
+  }, [closeDelete, deleteTarget, isDeleting, loadVotings]);
 
   return {
     items,
     isLoading,
     refresh,
+    loadVotings,
 
     matches,
     isMatchesLoading,
+    votes: {
+      page: votesPage,
+      limit: votesLimit,
+      total: votesTotal,
+      totalPages: votesTotalPages,
+      setPage: setVotesPage,
+      setLimit: setVotesLimit,
+    },
 
     create: {
       isOpen: isCreateOpen,
