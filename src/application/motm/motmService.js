@@ -1,41 +1,116 @@
-import { fixturesFormatter, lineupFormatter, motmsFormatter } from "@/helper";
+import { fixturesFormatter, lineupFormatter } from "@/helper";
 import {
-  createMotmVoting,
-  deleteMotmVoting,
   fetchMotmGames,
-  fetchMotmPlayers,
-  fetchMotmVotings,
-  updateMotmVoting,
+  fetchMotmTeamPlayers,
 } from "@/infrastructure/api/motmApi";
+import {
+  createVote,
+  deleteVote,
+  fetchVotes,
+  updateVote,
+} from "@/infrastructure/api/motmVotesApi";
+
+const MOTM_TEAM_ID = "691732c4cce07b03ad48ede4";
+const DEFAULT_VOTES_PAGE = 1;
+const DEFAULT_VOTES_LIMIT = 100;
+
+function resolveMatchesPayload(data) {
+  if (Array.isArray(data)) return data;
+  if (data && typeof data === "object" && Array.isArray(data.matches)) {
+    return data.matches;
+  }
+  return null;
+}
+
+function resolveVotesPayload(data) {
+  if (Array.isArray(data)) return data;
+  if (data && typeof data === "object" && Array.isArray(data.data)) {
+    return data.data;
+  }
+  return null;
+}
+
+function toNumber(value) {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function formatVotes(votes) {
+  return votes.map((vote) => {
+    const players = Array.isArray(vote?.players) ? vote.players : [];
+    const totalVotes = players.reduce(
+      (sum, player) => sum + toNumber(player?.votes),
+      0
+    );
+    const formattedPlayers = players.map((player) => {
+      const votesCount = toNumber(player?.votes);
+      const percentage = totalVotes > 0 ? Math.round((votesCount / totalVotes) * 100) : 0;
+      const playerId = player?.player_id ?? player?.playerId ?? "";
+      return {
+        ...player,
+        provider_id: playerId,
+        name: String(playerId),
+        votes: votesCount,
+        percentage: String(percentage),
+      };
+    });
+
+    return {
+      ...vote,
+      matchName: vote?.match_id || "",
+      total_votes: totalVotes,
+      players: formattedPlayers,
+    };
+  });
+}
 
 export async function loadMotmVotings() {
-  const data = await fetchMotmVotings();
-  if (!Array.isArray(data)) {
+  const data = await fetchVotes({
+    page: DEFAULT_VOTES_PAGE,
+    limit: DEFAULT_VOTES_LIMIT,
+  });
+  const votes = resolveVotesPayload(data);
+  if (!Array.isArray(votes)) {
     throw new Error(
-      "Unexpected MOTM response. Check NEXT_PUBLIC_ACMILAN_IP / NEXT_PUBLIC_MOTM_ADDRESS and NEXT_PUBLIC_MOTM_TOKEN."
+      "Unexpected votes response. Check NEXT_PUBLIC_MOTM_VOTES_ADDRESS."
     );
   }
-  return motmsFormatter(data);
+  return formatVotes(votes);
 }
 
 export async function loadMotmMatches() {
-  const data = await fetchMotmGames();
-  if (!Array.isArray(data)) {
+  const data = await fetchMotmGames(MOTM_TEAM_ID);
+  const matches = resolveMatchesPayload(data);
+  if (!Array.isArray(matches)) {
     throw new Error(
-      "Unexpected MOTM matches response. Check NEXT_PUBLIC_ACMILAN_IP / NEXT_PUBLIC_MOTM_ADDRESS and NEXT_PUBLIC_MOTM_TOKEN."
+      "Unexpected matches response from orchestrator. Check NEXT_PUBLIC_ORCHESTRATOR_BASE_URL."
     );
   }
-  return fixturesFormatter(data);
+  return fixturesFormatter(matches);
 }
 
 export async function loadMotmLineup(matchId) {
-  const data = await fetchMotmPlayers(matchId);
-  if (!Array.isArray(data)) {
+  const data = await fetchMotmTeamPlayers(MOTM_TEAM_ID);
+  const lineup = Array.isArray(data?.players) ? data.players : null;
+  if (!Array.isArray(lineup)) {
     throw new Error(
-      "Unexpected MOTM players response. Check NEXT_PUBLIC_ACMILAN_IP / NEXT_PUBLIC_MOTM_ADDRESS and NEXT_PUBLIC_MOTM_TOKEN."
+      "Unexpected lineup response from orchestrator. Check NEXT_PUBLIC_ORCHESTRATOR_BASE_URL."
     );
   }
-  return lineupFormatter(data);
+  return lineupFormatter(lineup);
+}
+
+function toVotePlayerIds(players) {
+  const list = Array.isArray(players) ? players : [];
+  return list
+    .map((value) => {
+      if (typeof value === "number" && Number.isFinite(value)) {
+        return String(value);
+      }
+      if (typeof value === "string") return value.trim();
+      return "";
+    })
+    .filter((value) => Boolean(value));
 }
 
 export async function createMotmGame({ matchId, startDate, endDate, players }) {
@@ -58,20 +133,17 @@ export async function createMotmGame({ matchId, startDate, endDate, players }) {
     throw new Error("Invalid start or end date.");
   }
 
-  await createMotmVoting({
+  await createVote({
     matchId,
     startDateIso: start.toISOString(),
     endDateIso: end.toISOString(),
-    players: Array.isArray(players) ? players : [],
+    playersIds: toVotePlayerIds(players),
   });
 }
 
-export async function updateMotmGame({ id, matchId, startDate, endDate, players }) {
-  if (!id) {
-    throw new Error("Game id is missing.");
-  }
+export async function updateMotmGame({ matchId, startDate, endDate, players }) {
   if (!matchId) {
-    throw new Error("Match must be selected.");
+    throw new Error("Match id is missing.");
   }
   if (!startDate) {
     throw new Error("Start date must be selected.");
@@ -89,19 +161,18 @@ export async function updateMotmGame({ id, matchId, startDate, endDate, players 
     throw new Error("Invalid start or end date.");
   }
 
-  await updateMotmVoting({
-    votingId: id,
+  await updateVote({
     matchId,
     startDateIso: start.toISOString(),
     endDateIso: end.toISOString(),
-    players: Array.isArray(players) ? players : [],
+    playersIds: toVotePlayerIds(players),
   });
 }
 
-export async function deleteMotmGame(id) {
-  if (!id) {
-    throw new Error("Game id is missing.");
+export async function deleteMotmGame(matchId) {
+  if (!matchId) {
+    throw new Error("Match id is missing.");
   }
-  await deleteMotmVoting(id);
+  await deleteVote({ matchId });
 }
 

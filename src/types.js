@@ -6,15 +6,6 @@ const parking_create = 'PARKING_CREATE';
 const parking_update = 'PARKING_UPDATE';
 const parking_delete = 'PARKING_DELETE';
 
-const motm_fetch = 'MOTM_FETCH';
-const motm_create = 'MOTM_CREATE';
-const motm_update = 'MOTM_UPDATE';
-const motm_delete = 'MOTM_DELETE';
-const fixtures_fetch = 'FIXTURES_FETCH';
-const fixtures_players_fetch = 'FIXTURES_PLAYERS_FETCH';
-const motm_set = 'MOTM_SET';
-const motm_reset = 'MOTM_RESET';
-
 const m_categories_fetch = 'M_CATEGORIES_FETCH';
 const m_category_create = 'M_CATEGORY_CREATE';
 const m_category_edit = 'M_CATEGORY_EDIT';
@@ -95,12 +86,4 @@ export const types = {
   promotion_create,
   promotion_update,
   promotion_delete,
-  motm_fetch,
-  motm_create,
-  motm_update,
-  motm_delete,
-  motm_set,
-  motm_reset,
-  fixtures_fetch,
-  fixtures_players_fetch,
 }

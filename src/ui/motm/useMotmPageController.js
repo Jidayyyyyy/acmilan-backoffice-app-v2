@@ -16,11 +16,6 @@ function toNonEmptyString(value) {
   return "";
 }
 
-function getVotingId(voting) {
-  if (!voting || typeof voting !== "object") return "";
-  return toNonEmptyString(voting.id);
-}
-
 function getVotingMatchId(voting) {
   if (!voting || typeof voting !== "object") return "";
   return toNonEmptyString(voting.match_id);
@@ -46,6 +41,22 @@ export function useMotmPageController() {
   const [isLoading, setIsLoading] = React.useState(false);
 
   const [matches, setMatches] = React.useState([]);
+  const [isMatchesLoading, setIsMatchesLoading] = React.useState(false);
+
+  const loadMatches = React.useCallback(async () => {
+    setIsMatchesLoading(true);
+    try {
+      setMatches(await loadMotmMatches());
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Failed to load matches",
+        description: error instanceof Error ? error.message : "Something went wrong.",
+      });
+    } finally {
+      setIsMatchesLoading(false);
+    }
+  }, []);
 
   const refresh = React.useCallback(async () => {
     setIsLoading(true);
@@ -66,18 +77,14 @@ export function useMotmPageController() {
     refresh();
   }, [refresh]);
 
+  React.useEffect(() => {
+    loadMatches();
+  }, [loadMatches]);
+
   const ensureMatchesLoaded = React.useCallback(async () => {
     if (matches.length > 0) return;
-    try {
-      setMatches(await loadMotmMatches());
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Failed to load matches",
-        description: error instanceof Error ? error.message : "Something went wrong.",
-      });
-    }
-  }, [matches.length]);
+    await loadMatches();
+  }, [loadMatches, matches.length]);
 
   // Create dialog state
   const [isCreateOpen, setIsCreateOpen] = React.useState(false);
@@ -230,12 +237,12 @@ export function useMotmPageController() {
       e.preventDefault();
       if (isUpdating) return;
 
-      const id = getVotingId(editTarget);
-      if (!id) {
+      const matchId = getVotingMatchId(editTarget);
+      if (!matchId) {
         toast({
           variant: "destructive",
           title: "Failed to update game",
-          description: "Missing game id.",
+          description: "Missing match id.",
         });
         return;
       }
@@ -243,8 +250,7 @@ export function useMotmPageController() {
       setIsUpdating(true);
       try {
         await updateMotmGame({
-          id,
-          matchId: editMatchId,
+          matchId: editMatchId || matchId,
           startDate: editStartDate,
           endDate: editEndDate,
           players: editSelectedPlayers,
@@ -307,19 +313,19 @@ export function useMotmPageController() {
   const confirmDelete = React.useCallback(async () => {
     if (isDeleting) return;
 
-    const id = getVotingId(deleteTarget);
-    if (!id) {
+    const matchId = getVotingMatchId(deleteTarget);
+    if (!matchId) {
       toast({
         variant: "destructive",
         title: "Failed to delete game",
-        description: "Missing game id.",
+        description: "Missing match id.",
       });
       return;
     }
 
     setIsDeleting(true);
     try {
-      await deleteMotmGame(id);
+      await deleteMotmGame(matchId);
       toast({ title: "Game deleted" });
       closeDelete();
       await refresh();
@@ -340,6 +346,7 @@ export function useMotmPageController() {
     refresh,
 
     matches,
+    isMatchesLoading,
 
     create: {
       isOpen: isCreateOpen,

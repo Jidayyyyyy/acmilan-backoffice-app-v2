@@ -1,5 +1,9 @@
-import { clearAuthToken } from "@/infrastructure/storage/tokenStorage";
+import {
+  clearAuthToken,
+  clearMotmVotesToken,
+} from "@/infrastructure/storage/tokenStorage";
 
 export function logout() {
   clearAuthToken();
+  clearMotmVotesToken();
 }

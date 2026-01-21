@@ -25,6 +25,14 @@ const motm_address =
   ensureTrailingSlash(process.env.NEXT_PUBLIC_MOTM_ADDRESS) ||
   (acmilan_IP ? `${acmilan_IP}api/motm/` : "");
 
+const motm_votes_address =
+  ensureTrailingSlash(process.env.NEXT_PUBLIC_MOTM_VOTES_ADDRESS) ||
+  "https://development-acm-man-of-the-match-service.origins-digital.com/";
+
+const orchestrator_address =
+  ensureTrailingSlash(process.env.NEXT_PUBLIC_ORCHESTRATOR_BASE_URL) ||
+  (acmilan_IP ? acmilan_IP : "");
+
 // Optional legacy modules kept for compatibility (not currently used).
 const fotofan_address =
   ensureTrailingSlash(process.env.NEXT_PUBLIC_FOTOFAN_ADDRESS) ||
@@ -41,6 +49,8 @@ const fotofan_token = process.env.NEXT_PUBLIC_FOTOFAN_TOKEN || "";
 const trivia_token = process.env.NEXT_PUBLIC_TRIVIA_TOKEN || "";
 const fan_assist_token = process.env.NEXT_PUBLIC_FAN_ASSIST_TOKEN || "";
 
+const acmilan_team_id = process.env.NEXT_PUBLIC_ACMILAN_TEAM_ID || "";
+
 const app_id = process.env.NEXT_PUBLIC_ONE_SIGNAL_APP_ID || "";
 const api_key = process.env.NEXT_PUBLIC_ONE_SIGNAL_API_KEY || "";
 
@@ -48,6 +58,8 @@ export const config = {
   acmilan_address,
   fotofan_address,
   motm_address,
+  motm_votes_address,
+  orchestrator_address,
   fan_assist_address,
   fotofan_token,
   motm_token,
@@ -57,5 +69,6 @@ export const config = {
   trivia_token,
   app_id,
   api_key,
-  acmilan_IP
+  acmilan_IP,
+  acmilan_team_id
 };

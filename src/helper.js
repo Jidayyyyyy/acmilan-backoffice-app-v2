@@ -31,17 +31,68 @@ export const motmsFormatter = motms => (
   }))
 )
 
+const resolveMatchId = (match) => {
+  if (!match || typeof match !== "object") return "";
+  return match.providerId || match.id || "";
+};
+
+const resolveMatchName = (match) => {
+  if (!match || typeof match !== "object") return "";
+  if (match.home_team && match.away_team) {
+    return `${match.home_team} - ${match.away_team}`;
+  }
+  const homeName = match.homeTeam?.name || match.homeTeam?.shortName || "";
+  const awayName = match.awayTeam?.name || match.awayTeam?.shortName || "";
+  if (!homeName && !awayName) return "";
+  return `${homeName} - ${awayName}`.trim();
+};
+
+const resolveMatchDate = (match) => {
+  if (!match || typeof match !== "object") return "";
+  return match.datetime || match.date || "";
+};
+
 export const fixturesFormatter = matches => (
   matches.map(match => ({
-    id: match.id,
-    name: match.home_team + ' - ' + match.away_team,
-    date: match.date,
+    id: resolveMatchId(match),
+    name: resolveMatchName(match),
+    date: resolveMatchDate(match),
   })).sort((matchA, matchB) => new Date(matchA.date).valueOf() - new Date(matchB.date).valueOf())
 )
 
+const resolvePlayerId = (player) => {
+  if (!player || typeof player !== "object") return "";
+  return (
+    player.playerID ||
+    player.player_id ||
+    player.id ||
+    player.provider_id ||
+    player.providerId ||
+    ""
+  );
+};
+
+const normalizePlayerId = (player) => {
+  const id = resolvePlayerId(player);
+  if (typeof id === "number" && Number.isFinite(id)) return String(id);
+  if (typeof id === "string") return id.trim();
+  return "";
+};
+
+const resolvePlayerName = (player) => {
+  if (!player || typeof player !== "object") return "";
+  const knownName = player.known_name || player.knownName;
+  if (knownName) return knownName;
+  const firstName = player.firstname || player.firstName || "";
+  const lastName = player.lastname || player.lastName || "";
+  return `${firstName} ${lastName}`.trim();
+};
+
 export const lineupFormatter = lineup => (
-  lineup.map(player => ({
-    id: player.provider_id,
-    name: player.known_name ? player.known_name : player.firstname + ' ' + player.lastname,
-  }))
+  lineup
+    .map(player => ({
+      id: normalizePlayerId(player),
+      name: resolvePlayerName(player),
+    }))
+    .filter((player) => Boolean(player.id))
 )

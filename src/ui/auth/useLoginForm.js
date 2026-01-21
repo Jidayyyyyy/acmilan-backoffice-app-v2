@@ -4,8 +4,13 @@ import React from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useRouter } from "next/navigation";
 
-import { login as loginUseCase } from "@/application/auth/login";
-import { setAuthToken } from "@/infrastructure/storage/tokenStorage";
+import { login as loginUseCase, loginToMotmVotes } from "@/application/auth/login";
+import {
+  clearAuthToken,
+  clearMotmVotesToken,
+  setAuthToken,
+  setMotmVotesToken,
+} from "@/infrastructure/storage/tokenStorage";
 import { setToken } from "@/ui/store/authReducer";
 import { toast } from "@/Components/ui/use-toast";
 
@@ -46,10 +51,14 @@ export function useLoginForm({ redirectTo = "/motm" } = {}) {
       setIsSubmitting(true);
       try {
         const session = await loginUseCase({ username, password });
+        const motmVotesToken = await loginToMotmVotes({ username, password });
         setAuthToken(session.token);
+        setMotmVotesToken(motmVotesToken);
         dispatch(setToken(session.token));
         router.replace(redirectTo);
       } catch (error) {
+        clearAuthToken();
+        clearMotmVotesToken();
         toast({
           variant: "destructive",
           title: "Login failed",

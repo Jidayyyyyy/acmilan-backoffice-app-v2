@@ -2,7 +2,6 @@
 
 import React from "react";
 import { Button } from "@/Components/ui/button";
-import { Card, CardContent } from "@/Components/ui/card";
 import { Input } from "@/Components/ui/input";
 import { Label } from "@/Components/ui/label";
 import {
@@ -23,6 +22,7 @@ import {
   TableRow,
 } from "@/Components/ui/table";
 import { useMotmPageController } from "@/ui/motm/useMotmPageController";
+import { formatMatchDate } from "@/ui/motm/motmDateTime";
 
 export default function MotmPage() {
   const controller = useMotmPageController();
@@ -46,71 +46,68 @@ export default function MotmPage() {
         }
       />
 
-      <Card>
-        <CardContent className="pt-6">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Match</TableHead>
-                <TableHead>Start</TableHead>
-                <TableHead>End</TableHead>
-                <TableHead className="text-right">Votes</TableHead>
-                <TableHead className="text-right">Options</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {controller.items.length > 0 ? (
-                controller.items.map((row) => (
-                  <TableRow key={row.id || row.match_id}>
-                    <TableCell className="font-medium">
-                      {row.matchName}
-                    </TableCell>
-                    <TableCell>{row.start_date}</TableCell>
-                    <TableCell>{row.end_date}</TableCell>
-                    <TableCell className="text-right">
-                      {row.total_votes}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end gap-2">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => controller.edit.open(row)}
-                        >
-                          Edit
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => controller.results.open(row)}
-                        >
-                          Results
-                        </Button>
-                        <Button
-                          variant="destructive"
-                          size="sm"
-                          onClick={() => controller.remove.open(row)}
-                        >
-                          Delete
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell
-                    colSpan={5}
-                    className="text-center text-muted-foreground"
-                  >
-                    {controller.isLoading ? "Loading..." : "No games available"}
+      <div className="rounded-md border bg-card">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Match</TableHead>
+              <TableHead>Start</TableHead>
+              <TableHead>End</TableHead>
+              <TableHead className="text-right">Votes</TableHead>
+              <TableHead className="text-right">Options</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {controller.items.length > 0 ? (
+              controller.items.map((row) => (
+                <TableRow key={row.id || row.match_id}>
+                  <TableCell className="font-medium">{row.matchName}</TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {formatMatchDate(row.start_date)}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {formatMatchDate(row.end_date)}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    {typeof row.total_votes === "number" ? row.total_votes : "-"}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <div className="flex justify-end gap-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => controller.edit.open(row)}
+                      >
+                        Edit
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => controller.results.open(row)}
+                      >
+                        Results
+                      </Button>
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => controller.remove.open(row)}
+                      >
+                        Delete
+                      </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+              ))
+            ) : (
+              <TableRow>
+                <TableCell colSpan={5} className="text-center text-muted-foreground">
+                  {controller.isLoading ? "Loading..." : "No votings available"}
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
 
       <Dialog
         open={controller.create.isOpen}

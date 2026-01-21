@@ -10,7 +10,6 @@ import Header from "../header/Header";
 import Menu from "../menu/Menu";
 
 import Login from "../login/Login";
-import ManOfTheMatch from "../manOfTheMatch/ManOfTheMatch";
 import NoMatch from "../no_match/NoMatch";
 
 import styles from "./Layout.css";
@@ -27,14 +26,6 @@ class Layout extends Component {
               <Col xs="12">
                 {this.props.haveToken ? (
                   <Switch>
-                    <Redirect exact from="/" to="/motm" />
-                    <Redirect exact from="/login" to="/motm" />
-                    <Route
-                      exact
-                      path="/motm"
-                      render={({ match }) => <ManOfTheMatch match={match} />}
-                    />
-
                     <Route render={({ match }) => <NoMatch match={match} />} />
                   </Switch>
                 ) : (

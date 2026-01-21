@@ -1,10 +1,8 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 
-import 'react-datetime/css/react-datetime.css';
 import './styles/index.css';
 import './styles/colors.css';
-import 'react-table/react-table.css';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'react-input-moment/css/input-moment.min.css'
 import 'react-chat-elements/dist/main.css';

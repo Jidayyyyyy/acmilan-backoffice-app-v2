@@ -1,6 +1,7 @@
 export async function fetchJson(url, init) {
   const res = await fetch(url, init);
 
+
   if (!res.ok) {
     let message = `Request failed with status ${res.status}.`;
     try {
@@ -14,12 +15,7 @@ export async function fetchJson(url, init) {
     throw error;
   }
 
-  const text = await res.text();
-  if (!text) return null;
-  try {
-    return JSON.parse(text);
-  } catch {
-    return text;
-  }
+  const text = await res.json();
+ return text;
 }
 
