@@ -48,6 +48,7 @@ export function useMotmPageController() {
     try {
       setMatches(await loadMotmMatches());
     } catch (error) {
+      console.log("error", error);
       toast({
         variant: "destructive",
         title: "Failed to load matches",

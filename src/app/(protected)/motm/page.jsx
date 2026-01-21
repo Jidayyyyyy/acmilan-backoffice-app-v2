@@ -129,11 +129,15 @@ export default function MotmPage() {
                 onChange={(e) => controller.create.onSelectMatch(e.target.value)}
               >
                 <option value="">Select a match</option>
-                {controller.matches.map((m) => (
-                  <option key={m.id} value={String(m.id)}>
-                    {m.name}
-                  </option>
-                ))}
+                {controller.matches.map((m) => {
+                  const dateLabel = formatMatchDate(m.datetime || m.date);
+                  const label = dateLabel ? `${m.name} - ${dateLabel}` : m.name;
+                  return (
+                    <option key={m.id} value={String(m.id)}>
+                      {label}
+                    </option>
+                  );
+                })}
               </select>
             </div>
 
@@ -234,11 +238,15 @@ export default function MotmPage() {
                 onChange={(e) => controller.edit.onSelectMatch(e.target.value)}
               >
                 <option value="">Select a match</option>
-                {controller.matches.map((m) => (
-                  <option key={m.id} value={String(m.id)}>
-                    {m.name}
-                  </option>
-                ))}
+                {controller.matches.map((m) => {
+                  const dateLabel = formatMatchDate(m.datetime || m.date);
+                  const label = dateLabel ? `${m.name} - ${dateLabel}` : m.name;
+                  return (
+                    <option key={m.id} value={String(m.id)}>
+                      {label}
+                    </option>
+                  );
+                })}
               </select>
             </div>
 
