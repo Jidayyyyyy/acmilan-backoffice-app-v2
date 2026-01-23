@@ -21,6 +21,11 @@ function getVotingMatchId(voting) {
   return toNonEmptyString(voting.match_id);
 }
 
+function getVotingId(voting) {
+  if (!voting || typeof voting !== "object") return "";
+  return toNonEmptyString(voting.id);
+}
+
 function getVotingPlayerIds(voting) {
   if (!voting || typeof voting !== "object") return [];
   const players = Array.isArray(voting.players) ? voting.players : [];
@@ -256,12 +261,12 @@ export function useMotmPageController() {
       e.preventDefault();
       if (isUpdating) return;
 
-      const matchId = getVotingMatchId(editTarget);
-      if (!matchId) {
+      const voteId = getVotingId(editTarget);
+      if (!voteId) {
         toast({
           variant: "destructive",
           title: "Failed to update game",
-          description: "Missing match id.",
+          description: "Missing vote id.",
         });
         return;
       }
@@ -269,7 +274,7 @@ export function useMotmPageController() {
       setIsUpdating(true);
       try {
         await updateMotmGame({
-          matchId: editMatchId || matchId,
+          voteId,
           startDate: editStartDate,
           endDate: editEndDate,
           players: editSelectedPlayers,
@@ -290,7 +295,6 @@ export function useMotmPageController() {
     },
     [
       editEndDate,
-      editMatchId,
       editSelectedPlayers,
       editStartDate,
       editTarget,
@@ -332,19 +336,19 @@ export function useMotmPageController() {
   const confirmDelete = React.useCallback(async () => {
     if (isDeleting) return;
 
-    const matchId = getVotingMatchId(deleteTarget);
-    if (!matchId) {
+    const voteId = getVotingId(deleteTarget);
+    if (!voteId) {
       toast({
         variant: "destructive",
         title: "Failed to delete game",
-        description: "Missing match id.",
+        description: "Missing vote id.",
       });
       return;
     }
 
     setIsDeleting(true);
     try {
-      await deleteMotmGame(matchId);
+      await deleteMotmGame(voteId);
       toast({ title: "Game deleted" });
       closeDelete();
       await loadVotings();

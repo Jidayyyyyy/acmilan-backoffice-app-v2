@@ -1,5 +1,6 @@
 import { config } from "@/config";
 import { fetchJson } from "@/infrastructure/http/fetchJson";
+import { orchestratorHeaders, orchestratorUrl } from "@/infrastructure/api/orchestratorApi";
 import { getMotmVotesToken } from "@/infrastructure/storage/tokenStorage";
 
 function getMotmVotesBaseUrl() {
@@ -28,14 +29,14 @@ function motmVotesHeaders(authToken) {
   return headers;
 }
 
-export async function fetchVotes({ page, limit, authToken }) {
+export async function fetchVotes({ page, limit }) {
   const query = new URLSearchParams({
     page: String(page),
     limit: String(limit),
   });
-  return fetchJson(motmVotesUrl(`votes?${query.toString()}`), {
+  return fetchJson(orchestratorUrl(`api/votes?${query.toString()}`), {
     method: "GET",
-    headers: motmVotesHeaders(authToken),
+    headers: orchestratorHeaders(),
   });
 }
 
@@ -92,14 +93,14 @@ export async function createVote({
 }
 
 export async function updateVote({
-  matchId,
+  voteId,
   startDateIso,
   endDateIso,
   playersIds,
   authToken,
 }) {
-  if (!matchId) {
-    throw new Error("Match id is required.");
+  if (!voteId) {
+    throw new Error("Vote id is required.");
   }
   if (!startDateIso || !endDateIso) {
     throw new Error("Start and end dates are required.");
@@ -107,7 +108,7 @@ export async function updateVote({
   if (!Array.isArray(playersIds)) {
     throw new Error("Players ids must be an array.");
   }
-  return fetchJson(motmVotesUrl(`votes/${matchId}`), {
+  return fetchJson(motmVotesUrl(`votes/${voteId}`), {
     method: "PUT",
     headers: {
       ...motmVotesHeaders(authToken),
@@ -121,11 +122,11 @@ export async function updateVote({
   });
 }
 
-export async function deleteVote({ matchId, authToken }) {
-  if (!matchId) {
-    throw new Error("Match id is required.");
+export async function deleteVote({ voteId, authToken }) {
+  if (!voteId) {
+    throw new Error("Vote id is required.");
   }
-  return fetchJson(motmVotesUrl(`votes/${matchId}`), {
+  return fetchJson(motmVotesUrl(`votes/${voteId}`), {
     method: "DELETE",
     headers: motmVotesHeaders(authToken),
   });

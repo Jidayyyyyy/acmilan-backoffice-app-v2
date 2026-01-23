@@ -35,6 +35,36 @@ function toNumber(value) {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
+function resolveVariantMatchName(variant) {
+  if (!variant || typeof variant !== "object") return "";
+  const home = typeof variant.homeTeamName === "string" ? variant.homeTeamName.trim() : "";
+  const away = typeof variant.awayTeamName === "string" ? variant.awayTeamName.trim() : "";
+  if (!home && !away) return "";
+  return `${home} - ${away}`.trim();
+}
+
+function resolveVoteMatchName(vote) {
+  if (!vote || typeof vote !== "object") return "";
+  const variants = Array.isArray(vote.variants) ? vote.variants : [];
+  const variantName = resolveVariantMatchName(variants[0]);
+  if (variantName) return variantName;
+  const homeCode = typeof vote.homeTeamCode === "string" ? vote.homeTeamCode.trim() : "";
+  const awayCode = typeof vote.awayTeamCode === "string" ? vote.awayTeamCode.trim() : "";
+  if (homeCode || awayCode) return `${homeCode} - ${awayCode}`.trim();
+  return typeof vote.codename === "string" ? vote.codename.trim() : "";
+}
+
+function resolveVoteMatchDate(vote) {
+  if (!vote || typeof vote !== "object") return "";
+  if (typeof vote.date === "string" && vote.date.trim()) {
+    return vote.date.trim();
+  }
+  if (typeof vote.timestamp === "number" && Number.isFinite(vote.timestamp)) {
+    return new Date(vote.timestamp).toISOString();
+  }
+  return "";
+}
+
 function formatVotes(votes) {
   return votes.map((vote) => {
     const players = Array.isArray(vote?.players) ? vote.players : [];
@@ -57,7 +87,8 @@ function formatVotes(votes) {
 
     return {
       ...vote,
-      matchName: vote?.match_id || "",
+      matchName: resolveVoteMatchName(vote),
+      matchDate: resolveVoteMatchDate(vote),
       total_votes: totalVotes,
       players: formattedPlayers,
     };
@@ -72,7 +103,7 @@ export async function loadMotmVotings({
   const votes = resolveVotesPayload(data);
   if (!Array.isArray(votes)) {
     throw new Error(
-      "Unexpected votes response. Check NEXT_PUBLIC_MOTM_VOTES_ADDRESS."
+      "Unexpected votes response. Check NEXT_PUBLIC_ORCHESTRATOR_BASE_URL."
     );
   }
   return {
@@ -147,9 +178,9 @@ export async function createMotmGame({ matchId, startDate, endDate, players }) {
   });
 }
 
-export async function updateMotmGame({ matchId, startDate, endDate, players }) {
-  if (!matchId) {
-    throw new Error("Match id is missing.");
+export async function updateMotmGame({ voteId, startDate, endDate, players }) {
+  if (!voteId) {
+    throw new Error("Vote id is missing.");
   }
   if (!startDate) {
     throw new Error("Start date must be selected.");
@@ -168,17 +199,17 @@ export async function updateMotmGame({ matchId, startDate, endDate, players }) {
   }
 
   await updateVote({
-    matchId,
+    voteId,
     startDateIso: start.toISOString(),
     endDateIso: end.toISOString(),
     playersIds: toVotePlayerIds(players),
   });
 }
 
-export async function deleteMotmGame(matchId) {
-  if (!matchId) {
-    throw new Error("Match id is missing.");
+export async function deleteMotmGame(voteId) {
+  if (!voteId) {
+    throw new Error("Vote id is missing.");
   }
-  await deleteVote({ matchId });
+  await deleteVote({ voteId });
 }
 

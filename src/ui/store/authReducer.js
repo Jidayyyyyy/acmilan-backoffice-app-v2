@@ -1,5 +1,3 @@
-import { getAuthToken } from "@/infrastructure/storage/tokenStorage";
-
 const AUTH_SET_TOKEN = "auth/SET_TOKEN";
 const AUTH_CLEAR_TOKEN = "auth/CLEAR_TOKEN";
 
@@ -12,10 +10,9 @@ export function clearToken() {
 }
 
 export function getInitialAuthState() {
-  const token = getAuthToken();
   return {
-    token: token || null,
-    isAuthenticated: Boolean(token),
+    token: null,
+    isAuthenticated: false,
   };
 }
 

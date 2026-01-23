@@ -51,6 +51,7 @@ export default function MotmPage() {
           <TableHeader>
             <TableRow>
               <TableHead>Match</TableHead>
+              <TableHead>Date</TableHead>
               <TableHead>Start</TableHead>
               <TableHead>End</TableHead>
               <TableHead className="text-right">Votes</TableHead>
@@ -62,6 +63,9 @@ export default function MotmPage() {
               controller.items.map((row) => (
                 <TableRow key={row.id || row.match_id}>
                   <TableCell className="font-medium">{row.matchName}</TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {row.matchDate ? formatMatchDate(row.matchDate) : "-"}
+                  </TableCell>
                   <TableCell className="text-muted-foreground">
                     {formatMatchDate(row.start_date)}
                   </TableCell>
@@ -100,7 +104,7 @@ export default function MotmPage() {
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={5} className="text-center text-muted-foreground">
+                <TableCell colSpan={6} className="text-center text-muted-foreground">
                   {controller.isLoading ? "Loading..." : "No votings available"}
                 </TableCell>
               </TableRow>
