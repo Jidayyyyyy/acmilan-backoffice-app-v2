@@ -40,27 +40,6 @@ export async function fetchVotes({ page, limit }) {
   });
 }
 
-export async function fetchLiveVotes({ page, limit, authToken }) {
-  const query = new URLSearchParams({
-    page: String(page),
-    limit: String(limit),
-  });
-  return fetchJson(motmVotesUrl(`votes/live?${query.toString()}`), {
-    method: "GET",
-    headers: motmVotesHeaders(authToken),
-  });
-}
-
-export async function fetchVoteById({ id, authToken }) {
-  if (!id) {
-    throw new Error("Vote id is required.");
-  }
-  return fetchJson(motmVotesUrl(`votes/${id}`), {
-    method: "GET",
-    headers: motmVotesHeaders(authToken),
-  });
-}
-
 export async function createVote({
   matchId,
   startDateIso,
@@ -129,30 +108,6 @@ export async function deleteVote({ voteId, authToken }) {
   return fetchJson(motmVotesUrl(`votes/${voteId}`), {
     method: "DELETE",
     headers: motmVotesHeaders(authToken),
-  });
-}
-
-export async function submitPlayerVote({ votingId, playerId, authToken }) {
-  if (!votingId || !playerId) {
-    throw new Error("Voting id and player id are required.");
-  }
-  return fetchJson(
-    motmVotesUrl(`votes/${votingId}/players/${playerId}/vote`),
-    {
-      method: "POST",
-      headers: motmVotesHeaders(authToken),
-    }
-  );
-}
-
-export async function loginMotmVotes({ payload, authToken }) {
-  return fetchJson(motmVotesUrl("auth/login"), {
-    method: "POST",
-    headers: {
-      ...motmVotesHeaders(authToken),
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(payload ?? {}),
   });
 }
 

@@ -50,10 +50,8 @@ export function useMotmPageController() {
   const [votesTotalPages, setVotesTotalPages] = React.useState(1);
 
   const [matches, setMatches] = React.useState([]);
-  const [isMatchesLoading, setIsMatchesLoading] = React.useState(false);
 
   const loadMatches = React.useCallback(async () => {
-    setIsMatchesLoading(true);
     try {
       setMatches(await loadMotmMatches());
     } catch (error) {
@@ -63,8 +61,6 @@ export function useMotmPageController() {
         title: "Failed to load matches",
         description: error instanceof Error ? error.message : "Something went wrong.",
       });
-    } finally {
-      setIsMatchesLoading(false);
     }
   }, []);
 
@@ -140,7 +136,7 @@ export function useMotmPageController() {
       return;
     }
     try {
-      setCreateLineup(await loadMotmLineup(nextMatchId));
+      setCreateLineup(await loadMotmLineup());
     } catch (error) {
       toast({
         variant: "destructive",
@@ -226,7 +222,7 @@ export function useMotmPageController() {
       }
 
       try {
-        setEditLineup(await loadMotmLineup(matchId));
+        setEditLineup(await loadMotmLineup());
       } catch (error) {
         toast({
           variant: "destructive",
@@ -246,7 +242,7 @@ export function useMotmPageController() {
       return;
     }
     try {
-      setEditLineup(await loadMotmLineup(nextMatchId));
+      setEditLineup(await loadMotmLineup());
     } catch (error) {
       toast({
         variant: "destructive",
@@ -370,14 +366,11 @@ export function useMotmPageController() {
     loadVotings,
 
     matches,
-    isMatchesLoading,
     votes: {
       page: votesPage,
       limit: votesLimit,
       total: votesTotal,
       totalPages: votesTotalPages,
-      setPage: setVotesPage,
-      setLimit: setVotesLimit,
     },
 
     create: {

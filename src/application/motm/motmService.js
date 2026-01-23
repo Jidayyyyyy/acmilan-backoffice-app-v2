@@ -126,7 +126,7 @@ export async function loadMotmMatches() {
   return fixturesFormatter(matches);
 }
 
-export async function loadMotmLineup(matchId) {
+export async function loadMotmLineup() {
   const data = await fetchMotmTeamPlayers(MOTM_TEAM_ID);
   const lineup = Array.isArray(data?.players) ? data.players : null;
   if (!Array.isArray(lineup)) {

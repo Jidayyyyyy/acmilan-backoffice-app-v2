@@ -1,9 +1,0 @@
-.errorForm {
-    text-align: center;
-    background-color: var(--red);
-    width: 50%;
-    color: var(--white);
-    padding: 10px;
-    margin: 10px auto;
-    border-radius: 20px;
-}
