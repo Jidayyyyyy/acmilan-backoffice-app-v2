@@ -33,7 +33,7 @@ export const motmsFormatter = motms => (
 
 const resolveMatchId = (match) => {
   if (!match || typeof match !== "object") return "";
-  return match.providerId || match.id || "";
+  return  match.id || "";
 };
 
 const resolveMatchName = (match) => {
@@ -63,12 +63,7 @@ export const fixturesFormatter = matches => (
 const resolvePlayerId = (player) => {
   if (!player || typeof player !== "object") return "";
   return (
-    player.playerID ||
-    player.player_id ||
-    player.id ||
-    player.provider_id ||
-    player.providerId ||
-    ""
+    player.playerID
   );
 };
 
