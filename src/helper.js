@@ -38,6 +38,9 @@ const resolveMatchId = (match) => {
 
 const resolveMatchName = (match) => {
   if (!match || typeof match !== "object") return "";
+  if (typeof match.messageText === "string" && match.messageText.trim()) {
+    return match.messageText.trim();
+  }
   if (match.home_team && match.away_team) {
     return `${match.home_team} - ${match.away_team}`;
   }

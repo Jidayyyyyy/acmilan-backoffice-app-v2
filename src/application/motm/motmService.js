@@ -43,24 +43,34 @@ function resolveVariantMatchName(variant) {
   return `${home} - ${away}`.trim();
 }
 
+function findEnglishVariant(variants) {
+  if (!Array.isArray(variants)) return null;
+  return variants.find((variant) => variant?.language === "en") ?? null;
+}
+
 function resolveVoteMatchName(vote) {
   if (!vote || typeof vote !== "object") return "";
-  const variants = Array.isArray(vote.variants) ? vote.variants : [];
-  const variantName = resolveVariantMatchName(variants[0]);
+  const event = vote.event && typeof vote.event === "object" ? vote.event : null;
+  const variants = Array.isArray(event?.variants) ? event.variants : [];
+  const englishVariant = findEnglishVariant(variants);
+  const variantName = resolveVariantMatchName(englishVariant || variants[0]);
   if (variantName) return variantName;
-  const homeCode = typeof vote.homeTeamCode === "string" ? vote.homeTeamCode.trim() : "";
-  const awayCode = typeof vote.awayTeamCode === "string" ? vote.awayTeamCode.trim() : "";
+  const homeCode =
+    typeof event?.homeTeamCode === "string" ? event.homeTeamCode.trim() : "";
+  const awayCode =
+    typeof event?.awayTeamCode === "string" ? event.awayTeamCode.trim() : "";
   if (homeCode || awayCode) return `${homeCode} - ${awayCode}`.trim();
-  return typeof vote.codename === "string" ? vote.codename.trim() : "";
+  return typeof event?.codename === "string" ? event.codename.trim() : "";
 }
 
 function resolveVoteMatchDate(vote) {
   if (!vote || typeof vote !== "object") return "";
-  if (typeof vote.date === "string" && vote.date.trim()) {
-    return vote.date.trim();
+  const event = vote.event && typeof vote.event === "object" ? vote.event : null;
+  if (typeof event?.date === "string" && event.date.trim()) {
+    return event.date.trim();
   }
-  if (typeof vote.timestamp === "number" && Number.isFinite(vote.timestamp)) {
-    return new Date(vote.timestamp).toISOString();
+  if (typeof event?.timestamp === "number" && Number.isFinite(event.timestamp)) {
+    return new Date(event.timestamp).toISOString();
   }
   return "";
 }
@@ -75,7 +85,7 @@ function formatVotes(votes) {
     const formattedPlayers = players.map((player) => {
       const votesCount = toNumber(player?.votes);
       const percentage = totalVotes > 0 ? Math.round((votesCount / totalVotes) * 100) : 0;
-      const playerId = player?.player_id ?? player?.playerId ?? "";
+      const playerId = player?.id ?? player?.player_id ?? player?.playerId ?? "";
       return {
         ...player,
         provider_id: playerId,

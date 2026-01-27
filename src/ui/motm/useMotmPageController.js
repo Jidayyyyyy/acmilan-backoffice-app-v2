@@ -91,7 +91,8 @@ export function useMotmPageController() {
 
   const refresh = React.useCallback(async () => {
     await loadVotings();
-  }, [loadVotings]);
+    await loadMatches();
+  }, [loadVotings, loadMatches]);
 
   React.useEffect(() => {
     loadVotings();
